@@ -7,7 +7,6 @@ Exit code 0 when the folder is ready to upload.
 import collections
 import json
 import os
-import re
 import sys
 
 import numpy as np
@@ -31,28 +30,54 @@ def load(path):
         return json.load(f)
 
 
+def is_step(x):
+    """A step count: an integer from 0 (True and False are not counts)."""
+    return type(x) is int and x >= 0
+
+
 def check_run(root):
+    """Check submission.json. Returns the step limit of each suite, {} if it gives none we can use."""
     try:
         run = load(f"{root}/submission.json")
     except (OSError, ValueError) as e:
         errors["submission.json cannot be read"].append(str(e))
-        return
+        return {}
+    if not isinstance(run, dict):
+        errors["submission.json: must be a JSON object"].append(type(run).__name__)
+        return {}
     if run.get("benchmark") != "libero":
         errors['submission.json: "benchmark" must be "libero"'].append(repr(run.get("benchmark")))
+    parts = {}
     for part, keys in REQUIRED.items():
+        parts[part] = run.get(part) or {}
+        if not isinstance(parts[part], dict):
+            errors["submission.json: must be an object with fields"].append(part)
+            parts[part] = {}
+            continue
         for k in keys:
-            if (run.get(part) or {}).get(k) in (None, "", {}):
+            if parts[part].get(k) in (None, "", {}):
                 errors["submission.json: missing field"].append(f"{part}.{k}")
-    kind = (run.get("agent") or {}).get("interface")
+    kind = parts["agent"].get("interface")
     if kind and kind not in INTERFACES:
         errors[f"submission.json: agent.interface must be one of {', '.join(INTERFACES)}"].append(repr(kind))
+    trained = parts["protocol"].get("trained_on_eval_init_states")
+    if trained not in (None, "", {}) and not isinstance(trained, bool):
+        errors["submission.json: protocol.trained_on_eval_init_states must be true or false"].append(repr(trained))
+    limits = parts["protocol"].get("max_steps")
+    if limits in (None, "", {}):
+        return {}
+    if not isinstance(limits, dict) or not all(is_step(limits.get(s)) and limits[s] for s in SUITES):
+        errors[f"submission.json: protocol.max_steps needs a step limit for each of {', '.join(SUITES)}"].append(repr(limits))
+        return {}
+    return limits
 
 
-def check_results(root):
+def check_results(root, limits):
     rows = {}
     try:
-        lines = open(f"{root}/results.jsonl", encoding="utf-8").read().splitlines()
-    except OSError as e:
+        with open(f"{root}/results.jsonl", encoding="utf-8") as f:
+            lines = f.read().splitlines()
+    except (OSError, ValueError) as e:
         errors["results.jsonl cannot be read"].append(str(e))
         return rows
     known = set(SAMPLES)
@@ -65,43 +90,74 @@ def check_results(root):
         except (ValueError, KeyError, TypeError):
             errors['results.jsonl: not a JSON object with a "sample"'].append(f"line {n}")
             continue
-        if s not in known:
+        if not isinstance(s, str) or s not in known:
             errors["results.jsonl: unknown sample (expected e.g. spatial-00-07)"].append(str(s))
         elif s in rows:
             errors["results.jsonl: sample listed twice"].append(s)
-        elif not isinstance(r.get("success"), bool) or type(r.get("steps")) is not int or r["steps"] < 0:
+        elif not isinstance(r.get("success"), bool) or not is_step(r.get("steps")):
             errors['results.jsonl: needs "success" (true/false) and "steps" (integer)'].append(s)
         else:
             rows[s] = r
+            limit = limits.get(s.split("-")[0])
+            if limit and r["steps"] > limit:
+                errors["results.jsonl: more steps than protocol.max_steps allows"].append(f"{s}: {r['steps']} of {limit}")
     return rows
+
+
+def objects(x):
+    """Whether x is a list of JSON objects."""
+    return isinstance(x, list) and all(isinstance(y, dict) for y in x)
+
+
+def check_image(root, x, where):
+    path = x.get("path")
+    if not path:
+        warnings["traces: camera image without a file (the site then shows the text only)"].append(where)
+    elif not isinstance(path, str) or os.path.isabs(path) or ".." in path.split("/"):
+        errors["traces: image path must be relative to the folder and stay inside it"].append(f"{where}: {path}")
+    elif not os.path.isfile(f"{root}/{path}"):
+        errors["traces: image file missing"].append(f"{where}: {path}")
 
 
 def check_trace(root, s, steps):
     try:
-        turns = load(f"{root}/traces/{s}.json")["turns"]
+        trace = load(f"{root}/traces/{s}.json")
+        turns = trace["turns"]
     except FileNotFoundError:
         errors["traces/<sample>.json missing"].append(s)
         return
-    except (ValueError, KeyError, TypeError) as e:
+    except (OSError, ValueError, KeyError, TypeError) as e:
         errors['traces: not a JSON object with "turns"'].append(f"{s} ({type(e).__name__})")
         return
+    if trace.get("sample") != s:
+        errors['traces: "sample" does not match the file name'].append(f"{s}: {trace.get('sample')!r}")
+    if not isinstance(trace.get("instruction"), str) or not trace["instruction"].strip():
+        errors['traces: needs the task\'s "instruction"'].append(s)
+    if not isinstance(turns, list):
+        errors['traces: "turns" must be a list'].append(f"{s}: {type(turns).__name__}")
+        return
+    if not turns and steps:
+        errors["traces: no turns, but the rollout ran steps"].append(f"{s}: {steps} steps")
     at = 0
     for i, t in enumerate(turns):
         where = f"{s} turn {i}"
-        if not isinstance(t.get("input"), list) or not isinstance(t.get("output"), str):
-            errors['traces: a turn needs "input" (list) and "output" (text)'].append(where)
+        if not isinstance(t, dict) or not objects(t.get("input")) or not isinstance(t.get("output"), str):
+            errors['traces: a turn needs "input" (list of objects) and "output" (text)'].append(where)
             continue
-        items = t["input"] + [x for c in t.get("calls") or [] for x in c.get("images") or []]
-        for x in items:
+        calls = t.get("calls") or []
+        if not objects(calls) or not all(objects(c.get("images") or []) for c in calls):
+            errors['traces: "calls", and the "images" of a call, must be lists of objects'].append(where)
+            continue
+        for x in t["input"] + [x for c in calls for x in c.get("images") or []]:
             if x.get("type") != "text":
-                if not x.get("path"):
-                    warnings["traces: camera image without a file (the site then shows the text only)"].append(where)
-                elif not os.path.isfile(f"{root}/{x['path']}"):
-                    errors["traces: image file missing"].append(f"{where}: {x['path']}")
-        for c in t.get("calls") or []:
+                check_image(root, x, where)
+        for c in calls:
             if not c.get("name"):
                 errors['traces: a call needs a "name"'].append(where)
             if c.get("steps") is None:
+                continue
+            if not isinstance(c["steps"], list) or len(c["steps"]) != 2 or not all(map(is_step, c["steps"])):
+                errors['traces: call "steps" must be two integers, [first, last]'].append(f"{where}: {c['steps']!r}")
                 continue
             a, b = c["steps"]
             if not at <= a <= b <= steps:
@@ -117,15 +173,21 @@ def check_states(root, s, steps):
             if missing:
                 errors["states: array missing"].append(f"{s}: {', '.join(missing)}")
                 return
-            x = z["states"]
+            x, pos, quat = z["states"], z["body_pos"], z["body_quat"]
     except FileNotFoundError:
         errors["states/<sample>.npz missing"].append(s)
         return
     except Exception as e:  # noqa: BLE001  (a damaged zip raises many kinds)
         errors["states: cannot be read"].append(f"{s} ({type(e).__name__})")
         return
+    if pos.ndim != 2 or pos.shape[1] != 3 or quat.shape != (len(pos), 4) or not len(pos):
+        errors["states: body_pos and body_quat need one row per body, of 3 and 4 numbers"].append(f"{s}: {pos.shape} and {quat.shape}")
+    elif pos.dtype.kind != "f" or quat.dtype.kind != "f" or not (np.isfinite(pos).all() and np.isfinite(quat).all()):
+        errors["states: body_pos and body_quat must be finite floats"].append(s)
     if x.ndim != 2 or len(x) != steps + 1:
         errors["states: needs steps + 1 rows (the start, then one per control step)"].append(f"{s}: {x.shape} for {steps} steps")
+    elif x.shape[1] < 3:
+        errors["states: a row is the whole flattened state (time, positions, velocities)"].append(f"{s}: {x.shape[1]} columns")
     elif x.dtype != np.float64:
         errors["states: must be float64"].append(f"{s}: {x.dtype}")
     elif not np.isfinite(x).all():
@@ -149,8 +211,7 @@ def main():
     if len(sys.argv) != 2 or not os.path.isdir(sys.argv[1]):
         sys.exit(__doc__)
     root = sys.argv[1].rstrip("/")
-    check_run(root)
-    rows = check_results(root)
+    rows = check_results(root, check_run(root))
     missing = [s for s in SAMPLES if s not in rows]
     if missing:
         errors["results.jsonl: sample missing (count a crashed rollout as a failure)"] += missing

@@ -100,7 +100,7 @@ np.savez_compressed(f"states/{sample}.npz", states=states, body_pos=body_pos, bo
 
 ```bash
 python check.py my-run
-hf upload-large-folder <you>/<agent>-libero my-run --repo-type dataset
+hf upload <you>/<agent>-libero my-run . --repo-type dataset
 ```
 
 [`check.py`](check.py) needs only numpy. It prints your scores and lists what is missing. Make the dataset public.
