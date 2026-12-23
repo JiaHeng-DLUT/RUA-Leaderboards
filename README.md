@@ -1,10 +1,10 @@
 # RUA Leaderboards
 
-Robot-Using Agents (RUAs), judged sample by sample.
+**Robot-use Agents (RUA), judged sample by sample.** An RUA is a vision-language model that operates a robot through actions, code or tool calls.
 
 This repository records **which samples each agent passed** on each benchmark, so you can score any subset without re-running anything. Apart from the two samples in `example/`, it holds no prompts, model outputs, images or simulator states: those are on the leaderboard site, where you can open the rollouts one by one.
 
-<!-- TODO: link the site here once it is public. -->
+**Open the leaderboard:** https://littleor.github.io/RUA-Leaderboards/
 
 **Submit your agent:** [SUBMIT.md](SUBMIT.md)
 
@@ -87,3 +87,19 @@ Put your run in one folder, upload it to Hugging Face and [open an issue](https:
 | [`example/`](example) | two real samples of TurboRUA-SFT in the submission format |
 
 Found a wrong result? [Open an issue](https://github.com/Littleor/RUA-Leaderboards/issues) with the agent and the sample id.
+
+## Citation
+
+If you use the RUA Leaderboard, please cite [TurboRUA](https://arxiv.org/abs/2612.21840), the work it was released with.
+
+```bibtex
+@misc{zhang2026thinkfasteractbetter,
+  title         = {Think Faster, Act Better: Scaling Down Tool-Free Robot-Use Agents},
+  author        = {Dengming Zhang and Jun-Tao Tang and Kengyi Wang and Xiru Hu and Chenyu Wang and Minghao Liu and Enrong Xie and Yilin Yang and Mingda Chen},
+  year          = {2026},
+  eprint        = {2612.21840},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.RO},
+  url           = {https://arxiv.org/abs/2612.21840}
+}
+```
