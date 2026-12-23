@@ -1,0 +1,135 @@
+[
+  {
+    "id": "captain-4b",
+    "name": "CaPtain-4B",
+    "params": "4B",
+    "interface": "code",
+    "description": "Writes Python against a robot API; one code cell per model turn.",
+    "notes": "Paper protocol: temperature 1, at most 60 model requests, 150 physical actions and 1080 s per rollout. Full2000 also covers init states the paper trained on; the paper's own LIBERO table uses held-out init states 11–16.",
+    "links": {
+      "paper": "https://arxiv.org/abs/2610.40799",
+      "code": "https://github.com/waltstephen/CaPtain-Harness",
+      "model": "https://huggingface.co/YijiaFan/CaPtain-4B"
+    }
+  },
+  {
+    "id": "neso-4b",
+    "name": "Neso-4B",
+    "params": "4B",
+    "interface": "mcp",
+    "description": "Calls MCP robot tools (move_by, set_gripper, ...); one tool call per model turn.",
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.02557",
+      "project_page": "https://molinx.com/research/neso/",
+      "code": "https://github.com/molinx-ai/Neso",
+      "model": "https://huggingface.co/molinx-ai/Neso-4B"
+    }
+  },
+  {
+    "id": "fast-rua-4b-sft",
+    "name": "Fast-RUA-4B-SFT",
+    "params": "4B",
+    "interface": "code",
+    "description": "Writes Python cells against its rua_harness robot API.",
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.06021",
+      "project_page": "https://roboterax.github.io/Fast-RUA/",
+      "code": "https://github.com/roboterax/Fast-RUA",
+      "model": "https://huggingface.co/Haodong082399/Fast-RUA-4B-SFT"
+    }
+  },
+  {
+    "id": "pear-27b",
+    "name": "PEAR-27B",
+    "params": "27B",
+    "interface": "json",
+    "description": "Qwen3.8-27B trained with RL in simulation, without demonstrations. Reasons, then outputs one JSON action per turn.",
+    "links": {
+      "paper": "https://arxiv.org/abs/2611.18562",
+      "project_page": "https://mit-han-lab.github.io/pear-blog/",
+      "code": "https://github.com/mit-han-lab/pear",
+      "model": "https://huggingface.co/mit-han-lab/Qwen3.8-27B-PEAR-LIBERO_only"
+    },
+    "reported": {
+      "source": "PEAR paper (arXiv 2611.18562), Table 2",
+      "url": "https://arxiv.org/abs/2611.18562",
+      "row": "“Ours (LIBERO only)”, xhigh reasoning effort",
+      "episodes": 2000,
+      "average": 74.4,
+      "suites": {
+        "libero_spatial": 85.8,
+        "libero_object": 97.0,
+        "libero_goal": 61.4,
+        "libero_10": 53.2
+      }
+    }
+  },
+  {
+    "id": "turborua-4b-rl",
+    "name": "TurboRUA-RL",
+    "params": "4B",
+    "interface": "json",
+    "description": "TurboRUA-SFT trained further with RL. Reasons, then outputs one JSON action per turn.",
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.21840",
+      "project_page": "https://littleor.github.io/TurboRUA/",
+      "code": "https://github.com/Littleor/TurboRUA",
+      "model": "https://huggingface.co/336labs/Qwen3.5-4B-TurboRUA-RL"
+    }
+  },
+  {
+    "id": "turborua-4b-sft",
+    "name": "TurboRUA-SFT",
+    "params": "4B",
+    "interface": "json",
+    "description": "Reasons, then outputs one JSON action per turn.",
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.21840",
+      "project_page": "https://littleor.github.io/TurboRUA/",
+      "code": "https://github.com/Littleor/TurboRUA",
+      "model": "https://huggingface.co/336labs/Qwen3.5-4B-TurboRUA-SFT"
+    }
+  },
+  {
+    "id": "guava-4b",
+    "name": "Guava-4B",
+    "params": "4B",
+    "interface": "json",
+    "description": "Calls robot tools as JSON in a <tool_call> tag; one call per model turn.",
+    "notes": "Guava's own harness ported to LIBERO (guava-release 8eeed90): SAM3 + rendered-depth perception, PCA top-down grasps. Success is LIBERO's goal predicate at the end of the rollout.",
+    "links": {
+      "paper": "https://arxiv.org/abs/2606.18363",
+      "project_page": "https://guava-harness.github.io/",
+      "code": "https://github.com/hdacnw/guava-release",
+      "model": "https://huggingface.co/AIcell/guava-v13b-qwen3.5-4b"
+    }
+  },
+  {
+    "id": "tinyastral-4b",
+    "name": "TinyAstral-4B",
+    "params": "4B",
+    "interface": "json",
+    "description": "Reasons, then calls one perception-backed skill tool (locate, grasp, place, ...) per turn.",
+    "notes": "Native TinyAstral harness (commit 8ed991a): RGB plus rendered depth, SAM3 segmentation inside the tools, thinking on; at most 40 calls and 450 s wall clock per rollout. Success here is the environment's (the task predicate held at some point). The harness's own strict score, which also requires the model to have declared done, is 1409 / 2000; 72 rollouts hit the 450 s limit.",
+    "links": {
+      "paper": "https://arxiv.org/abs/2610.41216",
+      "project_page": "https://garfield-kh.github.io/TinyAstral/",
+      "code": "https://github.com/Garfield-kh/TinyAstral",
+      "model": "https://huggingface.co/kehong/TinyAstral-weights"
+    }
+  },
+  {
+    "id": "pyrua-lean-coder-4b",
+    "name": "PyRUA-Lean-Coder-4B",
+    "params": "4B",
+    "interface": "code",
+    "description": "Writes Python cells against a robot API that wraps a Pi0.5 VLA and SAM3.",
+    "notes": "Native PyRUA-Lean harness (commit 81ed245, RPent 886b3b2): Python cells that call a frozen Pi0.5 VLA and SAM3, RGB plus depth-derived world coordinates; a budget of 40 calls and 5400 s per rollout; success is the environment's.",
+    "links": {
+      "paper": "https://arxiv.org/abs/2610.01939",
+      "project_page": "https://dagroup-pku.github.io/PyRUA-Lean/",
+      "code": "https://github.com/DAGroup-PKU/PyRUA-Lean",
+      "model": "https://huggingface.co/DAGroup-PKU/PyRUA-Lean-Coder-v0.1-4B"
+    }
+  }
+]

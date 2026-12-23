@@ -1,0 +1,2 @@
+{"sample": "spatial-00-07", "success": true, "steps": 113, "turns": 9, "output_tokens": 6575, "end_reason": "success"}
+{"sample": "goal-05-31", "success": false, "steps": 300, "turns": 15, "output_tokens": 6897, "end_reason": "step_limit"}

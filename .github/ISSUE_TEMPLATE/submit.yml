@@ -1,0 +1,45 @@
+name: Submit results
+description: Add an agent's LIBERO results to the leaderboard
+title: "[Submission] "
+labels: [submission]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Prepare and check your folder first: [SUBMIT.md](https://github.com/Littleor/RUA-Leaderboards/blob/main/SUBMIT.md). Everything about the agent and the protocol goes in its `submission.json`, so this form stays short.
+  - type: input
+    id: agent
+    attributes:
+      label: Agent
+      placeholder: TurboRUA-SFT (4B)
+    validations:
+      required: true
+  - type: input
+    id: dataset
+    attributes:
+      label: Hugging Face dataset
+      description: Public, with the folder's files at its root.
+      placeholder: https://huggingface.co/datasets/you/your-agent-libero
+    validations:
+      required: true
+  - type: textarea
+    id: check
+    attributes:
+      label: Output of check.py
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything we should know
+      description: For example, how the run differs from the paper's, or which results it replaces.
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Confirm
+      options:
+        - label: Each sample was run once and none was dropped or re-run for a better result.
+          required: true
+        - label: The leaderboard may show these results, traces and replays publicly.
+          required: true

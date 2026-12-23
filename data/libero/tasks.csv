@@ -1,0 +1,41 @@
+task,libero_suite,task_id,instruction
+spatial-00,libero_spatial,0,pick up the black bowl between the plate and the ramekin and place it on the plate
+spatial-01,libero_spatial,1,pick up the black bowl next to the ramekin and place it on the plate
+spatial-02,libero_spatial,2,pick up the black bowl from table center and place it on the plate
+spatial-03,libero_spatial,3,pick up the black bowl on the cookie box and place it on the plate
+spatial-04,libero_spatial,4,pick up the black bowl in the top drawer of the wooden cabinet and place it on the plate
+spatial-05,libero_spatial,5,pick up the black bowl on the ramekin and place it on the plate
+spatial-06,libero_spatial,6,pick up the black bowl next to the cookie box and place it on the plate
+spatial-07,libero_spatial,7,pick up the black bowl on the stove and place it on the plate
+spatial-08,libero_spatial,8,pick up the black bowl next to the plate and place it on the plate
+spatial-09,libero_spatial,9,pick up the black bowl on the wooden cabinet and place it on the plate
+object-00,libero_object,0,pick up the alphabet soup and place it in the basket
+object-01,libero_object,1,pick up the cream cheese and place it in the basket
+object-02,libero_object,2,pick up the salad dressing and place it in the basket
+object-03,libero_object,3,pick up the bbq sauce and place it in the basket
+object-04,libero_object,4,pick up the ketchup and place it in the basket
+object-05,libero_object,5,pick up the tomato sauce and place it in the basket
+object-06,libero_object,6,pick up the butter and place it in the basket
+object-07,libero_object,7,pick up the milk and place it in the basket
+object-08,libero_object,8,pick up the chocolate pudding and place it in the basket
+object-09,libero_object,9,pick up the orange juice and place it in the basket
+goal-00,libero_goal,0,open the middle drawer of the cabinet
+goal-01,libero_goal,1,put the bowl on the stove
+goal-02,libero_goal,2,put the wine bottle on top of the cabinet
+goal-03,libero_goal,3,open the top drawer and put the bowl inside
+goal-04,libero_goal,4,put the bowl on top of the cabinet
+goal-05,libero_goal,5,push the plate to the front of the stove
+goal-06,libero_goal,6,put the cream cheese in the bowl
+goal-07,libero_goal,7,turn on the stove
+goal-08,libero_goal,8,put the bowl on the plate
+goal-09,libero_goal,9,put the wine bottle on the rack
+long-00,libero_10,0,put both the alphabet soup and the tomato sauce in the basket
+long-01,libero_10,1,put both the cream cheese box and the butter in the basket
+long-02,libero_10,2,turn on the stove and put the moka pot on it
+long-03,libero_10,3,put the black bowl in the bottom drawer of the cabinet and close it
+long-04,libero_10,4,put the white mug on the left plate and put the yellow and white mug on the right plate
+long-05,libero_10,5,pick up the book and place it in the back compartment of the caddy
+long-06,libero_10,6,put the white mug on the plate and put the chocolate pudding to the right of the plate
+long-07,libero_10,7,put both the alphabet soup and the cream cheese box in the basket
+long-08,libero_10,8,put both moka pots on the stove
+long-09,libero_10,9,put the yellow and white mug in the microwave and close it

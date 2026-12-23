@@ -1,0 +1,24 @@
+{
+ "benchmark": "libero",
+ "agent": {
+  "name": "TurboRUA-SFT",
+  "params": "4B",
+  "interface": "json",
+  "description": "Reasons, then outputs one JSON action per turn.",
+  "links": {
+   "paper": "https://arxiv.org/abs/2612.21840",
+   "project_page": "https://littleor.github.io/TurboRUA/",
+   "code": "https://github.com/Littleor/TurboRUA",
+   "model": "https://huggingface.co/336labs/Qwen3.5-4B-TurboRUA-SFT"
+  }
+ },
+ "protocol": {
+  "max_steps": {"spatial": 220, "object": 280, "goal": 300, "long": 520},
+  "sampling": {"temperature": 1.0, "top_p": 0.95, "seed": 64},
+  "budget": "256,000 generated tokens per rollout, 64,000 per turn; a turn also ends once its text repeats the same block 12 times in a row",
+  "extra_models": [],
+  "trained_on_eval_init_states": false,
+  "notes": "Two camera images (agentview, wrist) and the robot's own state as input; no depth, segmentation or object poses."
+ },
+ "software": {"libero": "0.1.0", "robosuite": "1.4.0", "mujoco": "3.2.3"}
+}
