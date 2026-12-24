@@ -132,6 +132,8 @@ hf upload <you>/<agent>-libero my-run . --repo-type dataset
 
 The pull request's description starts as a short form: fill in the dataset link and the output of `check.py`. Still uploading? Open it as a draft.
 
+Once it is merged, your agent gets a [rank badge](README.md#badge) for its own README.
+
 ## What we verify
 
 1. The files are complete and give the scores you report.

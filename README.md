@@ -117,6 +117,20 @@ Put your run in one folder, upload it to Hugging Face and [open a pull request](
 
 Found a wrong result? [Open an issue](https://github.com/Littleor/RUA-Leaderboards/issues) with the agent and the sample id.
 
+## Badge
+
+Every agent with results here has a badge with its rank. Put it in your README with one line, using your agent's `id` from [`agents.json`](data/libero/agents.json):
+
+[![TurboRUA-RL on the RUA Leaderboard](https://raw.githubusercontent.com/Littleor/RUA-Leaderboards/badges/libero/turborua-4b-rl.svg)](https://littleor.github.io/RUA-Leaderboards/model/turborua-4b-rl/)
+
+```markdown
+[![TurboRUA-RL on the RUA Leaderboard](https://raw.githubusercontent.com/Littleor/RUA-Leaderboards/badges/libero/turborua-4b-rl.svg)](https://littleor.github.io/RUA-Leaderboards/model/turborua-4b-rl/)
+```
+
+- [**All badges**](https://github.com/Littleor/RUA-Leaderboards/tree/badges#readme), each with its line to copy.
+- The rank updates by itself when the leaderboard changes.
+- It follows the reader's light or dark theme.
+
 ## Citation
 
 If you use the RUA Leaderboard, please cite [TurboRUA](https://arxiv.org/abs/2612.21840), the work it was released with.
