@@ -1,1 +1,5 @@
 blank_issues_enabled: true
+contact_links:
+  - name: Submit results
+    url: https://github.com/Littleor/RUA-Leaderboards/blob/main/SUBMIT.md
+    about: Results come in as a pull request. This guide has the steps.

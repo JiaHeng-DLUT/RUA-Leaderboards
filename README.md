@@ -106,12 +106,12 @@ print(f"{100 * sum(results[s] for s in subset) / len(subset):.1f}% of {len(subse
 
 ## Submit
 
-Put your run in one folder, upload it to Hugging Face and [open an issue](https://github.com/Littleor/RUA-Leaderboards/issues/new?template=submit.yml) with the link. We verify it, then add it here and to the site.
+Put your run in one folder, upload it to Hugging Face and [open a pull request](SUBMIT.md#3-open-a-pull-request) with the scores. We verify it, then add it here and to the site.
 
 | | |
 |---|---|
 | [`SUBMIT.md`](SUBMIT.md) | what to send, and how; a coding agent can follow it too |
-| [`check.py`](check.py) | checks a submission folder and prints its scores |
+| [`check.py`](check.py) | checks a submission folder, prints its scores and writes the CSV for the pull request |
 | [`example/`](example) | two real samples of TurboRUA-SFT in the submission format |
 
 Found a wrong result? [Open an issue](https://github.com/Littleor/RUA-Leaderboards/issues) with the agent and the sample id.

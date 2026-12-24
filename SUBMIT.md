@@ -1,6 +1,6 @@
 # Submit results
 
-Three steps: put your run in one folder, upload it to Hugging Face, open an issue with the link. We verify it and add it to the board.
+Three steps: put your run in one folder, upload it to Hugging Face, open a pull request with the scores. We verify it and add it to the board.
 
 The full rollouts stay in your dataset, and the leaderboard site shows them. This repository only records which samples passed.
 
@@ -99,15 +99,38 @@ np.savez_compressed(f"states/{sample}.npz", states=states, body_pos=body_pos, bo
 ## 2. Check and upload
 
 ```bash
-python check.py my-run
+python check.py my-run my-agent-4b.csv
 hf upload <you>/<agent>-libero my-run . --repo-type dataset
 ```
 
-[`check.py`](check.py) needs only numpy. It prints your scores and lists what is missing. Make the dataset public.
+[`check.py`](check.py) needs only numpy. It prints your scores and lists what is missing. Once the folder is ready it writes `my-agent-4b.csv`, which you need in step 3. Make the dataset public.
 
-## 3. Open an issue
+## 3. Open a pull request
 
-[Open a submission issue](https://github.com/Littleor/RUA-Leaderboards/issues/new?template=submit.yml) with the dataset link and the output of `check.py`.
+[Fork this repository](https://github.com/Littleor/RUA-Leaderboards/fork) and change two files:
+
+| File | |
+|---|---|
+| `data/libero/results/<id>.csv` | new: the file `check.py` wrote |
+| `data/libero/agents.json` | your agent, added at the end of the list |
+
+```json
+{
+  "id": "my-agent-4b",
+  "name": "My-Agent",
+  "params": "4B",
+  "interface": "json",
+  "description": "One sentence on how it acts.",
+  "notes": "What is particular to this run, for example init states that were also used in training.",
+  "links": {"paper": "...", "project_page": "...", "code": "...", "model": "..."}
+}
+```
+
+- `id` is the CSV's name: lower-case letters, digits and hyphens.
+- The other fields are the ones in your `submission.json`. `description`, `notes` and `links` are optional.
+- Leave the table in `README.md` alone. It is generated, and we update it after merging.
+
+The pull request's description starts as a short form: fill in the dataset link and the output of `check.py`. Still uploading? Open it as a draft.
 
 ## What we verify
 
@@ -116,12 +139,12 @@ hf upload <you>/<agent>-libero my-run . --repo-type dataset
 3. LIBERO's success check, run on your recorded states, agrees with `results.jsonl`.
 4. The calls in the traces match the recorded motion, on a random set of samples.
 
-If something does not match, we reply in the issue. Runs that differ from the usual protocol are listed with a note.
+If something does not match, we reply in the pull request. Runs that differ from the usual protocol are listed with a note.
 
 ## If you are an agent doing this for someone
 
 1. Read their run's logs and write the folder above. Convert what is there; never make up a value. If a required field or file is missing, say which and ask.
 2. Run `check.py` until it prints `READY`. Do not change results to make it pass.
 3. Look for private content (local paths, host names, keys) in the files and show them what you found.
-4. Ask before uploading, because the dataset is public, and again before opening the issue.
-5. Open the issue in the browser with the link above, or with `gh issue create --repo Littleor/RUA-Leaderboards`, using the same headings as the form.
+4. Ask before uploading, because the dataset is public, and again before opening the pull request.
+5. Open the pull request with `gh pr create --repo Littleor/RUA-Leaderboards --body-file <file>`. Write that file from [`.github/PULL_REQUEST_TEMPLATE.md`](.github/PULL_REQUEST_TEMPLATE.md) and keep its headings. Let them tick the boxes under Confirm, or ask them before you do.

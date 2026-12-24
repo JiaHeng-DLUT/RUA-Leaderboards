@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Check a RUA Leaderboard submission folder and print its scores. Needs Python 3.9+ and numpy.
 
-usage: python check.py FOLDER            (the folder described in SUBMIT.md)
-Exit code 0 when the folder is ready to upload.
+usage: python check.py FOLDER [CSV]      (the folder described in SUBMIT.md)
+Exit code 0 when the folder is ready to upload. It then also writes CSV, the file your pull request adds.
 """
 import collections
 import json
@@ -208,7 +208,7 @@ def one(x):
 
 
 def main():
-    if len(sys.argv) != 2 or not os.path.isdir(sys.argv[1]):
+    if len(sys.argv) not in (2, 3) or not os.path.isdir(sys.argv[1]):
         sys.exit(__doc__)
     root = sys.argv[1].rstrip("/")
     rows = check_results(root, check_run(root))
@@ -228,6 +228,9 @@ def main():
         print(f"{name:<16}{one(rates[-1])}   {sum(got)} / {len(got)}")
     print(f"{'Average':<16}{one(sum(rates) / len(rates))}   {sum(r['success'] for r in rows.values())} / {len(rows)}")
     print("NOT READY: fix the errors above" if errors else "READY to upload")
+    if len(sys.argv) == 3 and not errors:
+        with open(sys.argv[2], "w", newline="", encoding="utf-8") as f:
+            f.write("sample,success\n" + "".join(f"{s},{rows[s]['success']:d}\n" for s in SAMPLES))
     sys.exit(1 if errors else 0)
 
 

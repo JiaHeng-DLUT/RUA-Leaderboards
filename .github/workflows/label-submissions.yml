@@ -1,0 +1,22 @@
+name: Label submissions
+
+# Pull requests from forks get a read-only token, so adding a label needs pull_request_target.
+# It runs with write access: never check out or run a pull request's files here.
+# GitHub blocks this event in public repositories unless Settings > Actions > Policies allows it for this file.
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize]
+    paths: ["data/*/results/*.csv"]
+
+permissions:
+  pull-requests: write
+
+jobs:
+  label:
+    runs-on: ubuntu-latest
+    steps:
+      - run: gh api --silent "repos/$REPO/issues/$PR/labels" -f "labels[]=submission"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
