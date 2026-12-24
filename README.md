@@ -46,6 +46,8 @@ Success rate (%) over 2,000 samples: 4 suites × 10 tasks × 50 initial states.
 | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
 | [SPAR-9B-RL-LIBERO-Fast](https://arxiv.org/abs/2612.22941) | 9B | JSON | **98.9** | 98.8 | 100.0 | 99.0 | 97.8 | [csv](data/libero/results/spar-9b-rl-libero-fast.csv) |
 | [PyRUA-Coder-1.0](https://arxiv.org/abs/2612.17172) | 27B | Code | **89.8** | 89.0 | 99.8 | 82.8 | 87.6 | [csv](data/libero/results/pyrua-coder-1-0.csv) |
+| [SmolRUA-VL-2B-SFT](https://huggingface.co/OpenPhysLab/SmolRUA-VL-2B-SFT) | 2B | JSON | **89.6** | 97.6 | 99.4 | 97.8 | 63.4 | [csv](data/libero/results/smolrua-vl-2b-sft.csv) |
+| [SmolRUA-Omni-2B-SFT](https://huggingface.co/OpenPhysLab/SmolRUA-Omni-2B-SFT) | 2B | JSON | **84.8** | 85.2 | 97.4 | 94.2 | 62.2 | [csv](data/libero/results/smolrua-omni-2b-sft.csv) |
 | [TurboRUA-RL](https://arxiv.org/abs/2612.21840) | 4B | JSON | **74.7** | 86.0 | 95.4 | 66.0 | 51.2 | [csv](data/libero/results/turborua-4b-rl.csv) |
 | [PEAR-27B](https://arxiv.org/abs/2611.18562) [^paper] | 27B | JSON | **74.4** | 85.8 | 97.0 | 61.4 | 53.2 | – |
 | [TinyAstral-4B](https://arxiv.org/abs/2610.41216) | 4B | JSON | **74.3** | 81.2 | 95.2 | 74.2 | 46.4 | [csv](data/libero/results/tinyastral-4b.csv) |
