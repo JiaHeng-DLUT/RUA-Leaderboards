@@ -1,14 +1,42 @@
-# RUA Leaderboards
+<div align="center">
 
-**Robot-use Agents (RUA), judged sample by sample.** An RUA is a vision-language model that operates a robot through actions, code or tool calls.
+<p><a href="https://littleor.github.io/RUA-Leaderboards/"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg">
+  <img src="assets/logo.svg" alt="RUA Leaderboard" width="340">
+</picture></a></p>
 
-This repository records **which samples each agent passed** on each benchmark, so you can score any subset without re-running anything. Apart from the two samples in `example/`, it holds no prompts, model outputs, images or simulator states: those are on the leaderboard site, where you can open the rollouts one by one.
+### Robot-use Agents (RUA), judged sample by sample
 
-**Open the leaderboard:** https://littleor.github.io/RUA-Leaderboards/
+<a href="https://littleor.github.io/RUA-Leaderboards/"><img src="assets/badges/leaderboard.svg" alt="Leaderboard website"></a>
+<a href="SUBMIT.md"><img src="assets/badges/submit.svg" alt="Submit your RUA"></a>
+<a href="https://arxiv.org/abs/2612.21840"><img src="assets/badges/paper.svg" alt="TurboRUA paper (arXiv)"></a>
 
-**Submit your agent:** [SUBMIT.md](SUBMIT.md)
+</div>
 
-## LIBERO
+**RUA Leaderboard** compares robot-use agents (RUAs): vision-language models that operate a robot through actions, code or tool calls. This repository records **which samples each agent passed** on each benchmark.
+
+<p align="center"><a href="https://littleor.github.io/RUA-Leaderboards/"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/rollouts-dark.svg">
+  <img src="assets/rollouts.svg" width="100%" alt="One panel per agent with one square per LIBERO rollout, green if it passed">
+</picture></a></p>
+<p align="center"><sub>One square per LIBERO rollout, green if it passed. Each row is a task, each column an initial state; top to bottom: Spatial, Object, Goal, Long.</sub></p>
+
+- **Compare sample by sample.** Agents with similar averages fail on different samples.
+- **Score any subset.** [Average the samples a paper used](#score-a-subset), without re-running anything.
+- **Open a rollout.** The [website](https://littleor.github.io/RUA-Leaderboards/) shows what the agent read and wrote, next to a 3D replay.
+
+## News
+
+- **2026-12-23:** We released the [leaderboard website](https://littleor.github.io/RUA-Leaderboards/) and the initial results on [LIBERO](#libero).
+
+## Benchmarks
+
+- [x] [LIBERO](#libero)
+- [ ] RoboDojo (coming next)
+
+## Results
+
+### LIBERO
 
 Success rate (%) over 2,000 samples: 4 suites × 10 tasks × 50 initial states.
 
@@ -34,11 +62,9 @@ Success rate (%) over 2,000 samples: 4 suites × 10 tasks × 50 initial states.
 - **Each agent runs in its own harness.** Budgets (steps, calls, time), extra models (such as SAM3 or a VLA) and the moment the goal is checked differ, so a score describes the agent together with its harness.
 - **Read `notes` in [`agents.json`](data/libero/agents.json) before comparing.** It lists what is particular to a run, for example initial states that were also used in training.
 
-RoboDojo is coming next.
-
 ## Data
 
-```
+```text
 data/<benchmark>/
   results/<agent>.csv   one row per sample: 1 passed, 0 failed
   agents.json           name, size, interface, links and notes of each agent
@@ -50,6 +76,8 @@ sample,success
 spatial-00-00,1
 spatial-00-01,1
 ```
+
+Prompts, model outputs and 3D replays are on the [website](https://littleor.github.io/RUA-Leaderboards/), where you can open the rollouts one by one. Here, only the two samples in [`example/`](example) have them.
 
 A sample is `<suite>-<task>-<initial state>`. `spatial-00-07` is LIBERO-Spatial, task 0, initial state 7, in LIBERO's default task order and with its own init-state files.
 
