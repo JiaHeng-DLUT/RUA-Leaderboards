@@ -131,5 +131,20 @@
       "code": "https://github.com/DAGroup-PKU/PyRUA-Lean",
       "model": "https://huggingface.co/DAGroup-PKU/PyRUA-Lean-Coder-v0.1-4B"
     }
+  },
+  {
+    "id": "spar-9b-rl-libero-fast",
+    "name": "SPAR-9B-RL-LIBERO-Fast",
+    "params": "9B",
+    "interface": "json",
+    "description": "Released Qwen3.5-9B SPAR checkpoint, evaluated in zero-CoT Fast mode with one JSON delta-EEF action per turn.",
+    "notes": "Independent 2000-episode run following SPAR public native evaluation code and its default LIBERO settings: 512x512 agentview/wrist RGB, BF16 with FP32 A_log, temperature 0.2, top_p 0.95, simulator seed 7, 160 generated tokens/turn. Step budgets 220/280/300/520; 10 settling steps excluded; max_turns=0 (public evaluator default). Training init-state overlap conservatively declared true based on the released RL pool (all four suites, tasks 0-9, init states 0-49); this is inferred from public configuration, not independently verified checkpoint training logs. Each formal episode ran once; four separate preflight smoke episodes were excluded and never substituted. One malformed JSON response counts as failure. Full traces, states and images are in the linked dataset.",
+    "links": {
+      "model": "https://huggingface.co/manyuan97/SPAR-9B-RL-LIBERO-Fast",
+      "code": "https://github.com/manyuan97/spar",
+      "paper": "https://arxiv.org/abs/2612.22941",
+      "project_page": "https://manyuan97.github.io/spar/",
+      "dataset": "https://huggingface.co/datasets/JuntaoTang/spar-9b-rl-libero-fast-libero"
+    }
   }
 ]

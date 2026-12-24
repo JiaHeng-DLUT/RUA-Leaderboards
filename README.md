@@ -44,6 +44,7 @@ Success rate (%) over 2,000 samples: 4 suites × 10 tasks × 50 initial states.
 
 | Agent | Params | Interface | Spatial | Object | Goal | Long | Average | Per sample |
 | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
+| [SPAR-9B-RL-LIBERO-Fast](https://arxiv.org/abs/2612.22941) | 9B | JSON actions | 98.8 | 100.0 | 99.0 | 97.8 | **98.9** | [csv](data/libero/results/spar-9b-rl-libero-fast.csv) |
 | [TurboRUA-RL](https://arxiv.org/abs/2612.21840) | 4B | JSON actions | 86.0 | 95.4 | 66.0 | 51.2 | **74.7** | [csv](data/libero/results/turborua-4b-rl.csv) |
 | [PEAR-27B](https://arxiv.org/abs/2611.18562) [^paper] | 27B | JSON actions | 85.8 | 97.0 | 61.4 | 53.2 | **74.4** | – |
 | [TinyAstral-4B](https://arxiv.org/abs/2610.41216) | 4B | JSON actions | 81.2 | 95.2 | 74.2 | 46.4 | **74.3** | [csv](data/libero/results/tinyastral-4b.csv) |
