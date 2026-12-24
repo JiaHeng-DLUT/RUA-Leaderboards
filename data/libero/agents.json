@@ -4,6 +4,7 @@
     "name": "CaPtain-4B",
     "params": "4B",
     "interface": "code",
+    "training": {"sft": true, "rl": true},
     "description": "Writes Python against a robot API; one code cell per model turn.",
     "notes": "Paper protocol: temperature 1, at most 60 model requests, 150 physical actions and 1080 s per rollout. Full2000 also covers init states the paper trained on; the paper's own LIBERO table uses held-out init states 11–16.",
     "links": {
@@ -17,6 +18,7 @@
     "name": "Neso-4B",
     "params": "4B",
     "interface": "mcp",
+    "training": {"sft": true, "rl": true},
     "description": "Calls MCP robot tools (move_by, set_gripper, ...); one tool call per model turn.",
     "links": {
       "paper": "https://arxiv.org/abs/2612.02557",
@@ -30,6 +32,7 @@
     "name": "Fast-RUA-4B-SFT",
     "params": "4B",
     "interface": "code",
+    "training": {"sft": true, "rl": false},
     "description": "Writes Python cells against its rua_harness robot API.",
     "links": {
       "paper": "https://arxiv.org/abs/2612.06021",
@@ -43,6 +46,7 @@
     "name": "PEAR-27B",
     "params": "27B",
     "interface": "json",
+    "training": {"sft": false, "rl": true},
     "description": "Qwen3.8-27B trained with RL in simulation, without demonstrations. Reasons, then outputs one JSON action per turn.",
     "links": {
       "paper": "https://arxiv.org/abs/2611.18562",
@@ -69,6 +73,7 @@
     "name": "TurboRUA-RL",
     "params": "4B",
     "interface": "json",
+    "training": {"sft": true, "rl": true},
     "description": "TurboRUA-SFT trained further with RL. Reasons, then outputs one JSON action per turn.",
     "links": {
       "paper": "https://arxiv.org/abs/2612.21840",
@@ -82,6 +87,7 @@
     "name": "TurboRUA-SFT",
     "params": "4B",
     "interface": "json",
+    "training": {"sft": true, "rl": false},
     "description": "Reasons, then outputs one JSON action per turn.",
     "links": {
       "paper": "https://arxiv.org/abs/2612.21840",
@@ -95,6 +101,7 @@
     "name": "Guava-4B",
     "params": "4B",
     "interface": "json",
+    "training": {"sft": true, "rl": false},
     "description": "Calls robot tools as JSON in a <tool_call> tag; one call per model turn.",
     "notes": "Guava's own harness ported to LIBERO (guava-release 8eeed90): SAM3 + rendered-depth perception, PCA top-down grasps. Success is LIBERO's goal predicate at the end of the rollout.",
     "links": {
@@ -109,6 +116,7 @@
     "name": "TinyAstral-4B",
     "params": "4B",
     "interface": "json",
+    "training": {"sft": true, "rl": false},
     "description": "Reasons, then calls one perception-backed skill tool (locate, grasp, place, ...) per turn.",
     "notes": "Native TinyAstral harness (commit 8ed991a): RGB plus rendered depth, SAM3 segmentation inside the tools, thinking on; at most 40 calls and 450 s wall clock per rollout. Success here is the environment's (the task predicate held at some point). The harness's own strict score, which also requires the model to have declared done, is 1409 / 2000; 72 rollouts hit the 450 s limit.",
     "links": {
@@ -123,6 +131,7 @@
     "name": "PyRUA-Lean-Coder-4B",
     "params": "4B",
     "interface": "code",
+    "training": {"sft": false, "rl": true},
     "description": "Writes Python cells against a robot API that wraps a Pi0.5 VLA and SAM3.",
     "notes": "Native PyRUA-Lean harness (commit 81ed245, RPent 886b3b2): Python cells that call a frozen Pi0.5 VLA and SAM3, RGB plus depth-derived world coordinates; a budget of 40 calls and 5400 s per rollout; success is the environment's.",
     "links": {
@@ -137,6 +146,7 @@
     "name": "SPAR-9B-RL-LIBERO-Fast",
     "params": "9B",
     "interface": "json",
+    "training": {"sft": true, "rl": true},
     "description": "Released Qwen3.5-9B SPAR checkpoint, evaluated in zero-CoT Fast mode with one JSON delta-EEF action per turn.",
     "notes": "Independent 2000-episode run following SPAR public native evaluation code and its default LIBERO settings: 512x512 agentview/wrist RGB, BF16 with FP32 A_log, temperature 0.2, top_p 0.95, simulator seed 7, 160 generated tokens/turn. Step budgets 220/280/300/520; 10 settling steps excluded; max_turns=0 (public evaluator default). Training init-state overlap conservatively declared true based on the released RL pool (all four suites, tasks 0-9, init states 0-49); this is inferred from public configuration, not independently verified checkpoint training logs. Each formal episode ran once; four separate preflight smoke episodes were excluded and never substituted. One malformed JSON response counts as failure. Full traces, states and images are in the linked dataset.",
     "links": {
@@ -152,6 +162,7 @@
     "name": "PyRUA-Coder-1.0",
     "params": "27B",
     "interface": "code",
+    "training": {"sft": true, "rl": true},
     "description": "Qwen3.8-27B Code-as-Action agent using Residual Contextual Reasoning (RCR) inline comments in Python cells against a unified Robot API.",
     "notes": "Native PyRUA-Coder 1.0 harness (DAGroup-PKU/PyRUA-Lean Coder branch): Python cells with SAM3 and RGB+depth perception, thinking off, temperature 0.6, top_p 0.95, top_k 20; 15 settling steps excluded; success is LIBERO's check_success within the step limit. Full2000 includes training init states 0-39; init states 40-49 are held out (90.2%, 361/400).",
     "links": {
@@ -167,6 +178,7 @@
     "name": "SmolRUA-Omni-2B-SFT",
     "params": "2B",
     "interface": "json",
+    "training": {"sft": true, "rl": false},
     "description": "A supervised fine-tuned robot-use agent with one structured action per turn.",
     "links": {
       "model": "https://huggingface.co/OpenPhysLab/SmolRUA-Omni-2B-SFT",
@@ -179,6 +191,7 @@
     "name": "SmolRUA-VL-2B-SFT",
     "params": "2B",
     "interface": "json",
+    "training": {"sft": true, "rl": false},
     "description": "A supervised fine-tuned robot-use agent with one structured action per turn.",
     "links": {
       "model": "https://huggingface.co/OpenPhysLab/SmolRUA-VL-2B-SFT",
@@ -191,6 +204,7 @@
     "name": "PEAR-Go-27B",
     "params": "27B",
     "interface": "json",
+    "training": {"sft": false, "rl": true},
     "description": "Qwen3.8-27B trained with reinforcement learning alone, on short atomic tasks first and then on full tasks. Reasons, then outputs one JSON action per turn.",
     "notes": "PEAR's evaluation harness and protocol. Two 512 x 512 camera images (agentview, wrist; rotated 180 degrees) and the robot's own state as input; no depth, segmentation or object poses. The model reads the instruction with left and right swapped, to fit the rotated images. Simulator seed 7; 10 settling steps before the first observation, not counted as steps. The last two training stages used the same 50 initial states per task as this evaluation. The evaluation saved every action but neither the simulator's states nor the images: both were recorded afterwards by running the logged actions again, and checked against the logged robot state after every call and the logged outcome. The images are lossy WebP copies.",
     "links": {

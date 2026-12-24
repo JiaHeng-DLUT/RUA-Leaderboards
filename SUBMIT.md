@@ -41,6 +41,7 @@ These fields are the same for every benchmark. The guides list the others and sh
 | `benchmark` | `"libero"` or `"robodojo"` |
 | `agent.name`, `agent.params` | e.g. `"TurboRUA-SFT"`, `"4B"` |
 | `agent.interface` | `"json"` (one structured action per turn), `"code"` (writes code) or `"mcp"` (calls tools) |
+| `agent.training` | optional: `{"sft": true, "rl": false}` for supervised fine-tuning only. Report robot-specific training of the evaluated agent, excluding base model training and frozen tools. Omit any flag you cannot verify. |
 | `agent.description` | optional, one sentence |
 | `agent.links` | optional: `paper`, `project_page`, `code`, `model` |
 | `protocol.sampling` | temperature, top_p, seed, ... |
@@ -134,6 +135,7 @@ hf upload <you>/<agent>-<benchmark> my-run . --repo-type dataset
   "name": "My-Agent",
   "params": "4B",
   "interface": "json",
+  "training": {"sft": true, "rl": false},
   "description": "One sentence on how it acts.",
   "notes": "What is particular to this run, for example init states that were also used in training.",
   "links": {"paper": "...", "project_page": "...", "code": "...", "model": "..."}
@@ -141,7 +143,7 @@ hf upload <you>/<agent>-<benchmark> my-run . --repo-type dataset
 ```
 
 - `id` is the CSV's name: lower-case letters, digits and hyphens.
-- The other fields are the ones in your `submission.json`. `description`, `notes` and `links` are optional.
+- The other fields are the ones in your `submission.json`. `training`, `description`, `notes` and `links` are optional.
 - Leave the tables in `README.md` alone. We update them after merging.
 
 The pull request's description starts as a short form: fill in the dataset link and the output of `check.py`. Still uploading? Open it as a draft.
