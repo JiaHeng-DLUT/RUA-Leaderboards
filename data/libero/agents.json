@@ -146,5 +146,20 @@
       "project_page": "https://manyuan97.github.io/spar/",
       "dataset": "https://huggingface.co/datasets/JuntaoTang/spar-9b-rl-libero-fast-libero"
     }
+  },
+  {
+    "id": "pyrua-coder-1-0",
+    "name": "PyRUA-Coder-1.0",
+    "params": "27B",
+    "interface": "code",
+    "description": "Qwen3.8-27B Code-as-Action agent using Residual Contextual Reasoning (RCR) inline comments in Python cells against a unified Robot API.",
+    "notes": "Native PyRUA-Coder 1.0 harness (DAGroup-PKU/PyRUA-Lean Coder branch): Python cells with SAM3 and RGB+depth perception, thinking off, temperature 0.6, top_p 0.95, top_k 20; 15 settling steps excluded; success is LIBERO's check_success within the step limit. Full2000 includes training init states 0-39; init states 40-49 are held out (90.2%, 361/400).",
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.17172",
+      "project_page": "https://dagroup-pku.github.io/PyRUA-Lean/coder/",
+      "code": "https://github.com/DAGroup-PKU/PyRUA-Lean/tree/Coder",
+      "model": "https://pyrua-coder-api.pku-dagroup.com/",
+      "dataset": "https://huggingface.co/datasets/DAGroup-PKU/PyRUA-Coder-1.0-libero"
+    }
   }
 ]
