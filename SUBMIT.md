@@ -38,7 +38,24 @@ A **sample** is `<suite>-<task>-<init state>`, e.g. `spatial-00-07`. Suites are 
 | `protocol.sampling` | temperature, top_p, seed, ... |
 | `protocol.trained_on_eval_init_states` | `true` if training used any of the 2,000 evaluation init states, else `false` |
 | `protocol.budget`, `protocol.extra_models`, `protocol.notes` | optional: token, call or time limits; other models used (SAM3, a VLA, ...); anything unusual, such as depth or object poses as input |
-| `software` | versions of `libero`, `robosuite` and `mujoco` |
+| `software` | versions of `libero`, `robosuite` and `mujoco`; optional: other packages that matter, such as `python`, `torch` or `vllm` |
+| `evaluation` | optional: the GPUs, the time and the code of the run, see below |
+
+`evaluation` tells others what it takes to repeat your run. Every field is optional, so give what you know:
+
+```json
+"evaluation": {
+  "gpus": [{"model": "NVIDIA A100 80GB", "count": 8}],
+  "hours": 11.5,
+  "code": {"repo": "https://github.com/you/my-agent-eval", "commit": "<full commit hash>"},
+  "notes": "SAM3 ran on the same GPUs."
+}
+```
+
+- `gpus`: every GPU the run used, for the model, the simulator and any extra models. One entry per kind of GPU.
+- `hours`: wall-clock time for all 2,000 samples, without interruptions. If the run was done in parts one after another, add them up.
+- `code`: the repository and commit you evaluated with, which may differ from `agent.links.code`. Give the full hash from `git rev-parse HEAD`.
+- `notes`: what the numbers do not say, for example that the model was called through an API.
 
 ### results.jsonl
 
@@ -141,11 +158,13 @@ Once it is merged, your agent gets a [rank badge](README.md#badge) for its own R
 3. LIBERO's success check, run on your recorded states, agrees with `results.jsonl`.
 4. The calls in the traces match the recorded motion, on a random set of samples.
 
+We cannot check the GPUs and hours in `evaluation`: the site shows them as reported by you. For `code`, we check that the commit exists.
+
 If something does not match, we reply in the pull request. Runs that differ from the usual protocol are listed with a note.
 
 ## If you are an agent doing this for someone
 
-1. Read their run's logs and write the folder above. Convert what is there; never make up a value. If a required field or file is missing, say which and ask.
+1. Read their run's logs and write the folder above. Convert what is there; never make up a value. If a required field or file is missing, say which and ask. For `evaluation`, take what the logs show, ask once for the rest, and leave out what nobody knows.
 2. Run `check.py` until it prints `READY`. Do not change results to make it pass.
 3. Look for private content (local paths, host names, keys) in the files and show them what you found.
 4. Ask before uploading, because the dataset is public, and again before opening the pull request.

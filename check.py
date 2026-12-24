@@ -6,7 +6,9 @@ Exit code 0 when the folder is ready to upload. It then also writes CSV, the fil
 """
 import collections
 import json
+import math
 import os
+import re
 import sys
 
 import numpy as np
@@ -20,6 +22,7 @@ REQUIRED = {
     "software": ("libero", "robosuite", "mujoco"),
 }
 INTERFACES = ("json", "code", "mcp")
+EVALUATION = ("gpus", "hours", "code", "notes")  # all optional
 SHOW = 5  # examples printed per kind of problem
 
 errors, warnings = collections.defaultdict(list), collections.defaultdict(list)
@@ -35,6 +38,41 @@ def is_step(x):
     return type(x) is int and x >= 0
 
 
+def is_text(x):
+    return isinstance(x, str) and bool(x.strip())
+
+
+def check_evaluation(run):
+    """Check what may be left out: how the run was made. Only what is given has to be right."""
+    for name, version in (run.get("software") if isinstance(run.get("software"), dict) else {}).items():
+        if version not in (None, "", {}) and not is_text(version):
+            errors['submission.json: a version in "software" must be text, e.g. "2.8.0"'].append(f"{name}: {version!r}")
+    e = run.get("evaluation")
+    if e is None:
+        return
+    if not isinstance(e, dict):
+        errors["submission.json: must be an object with fields"].append("evaluation")
+        return
+    unknown = [k for k in e if k not in EVALUATION]
+    if unknown:
+        warnings[f"submission.json: evaluation has only {', '.join(EVALUATION)}; the rest is not shown"] += unknown
+    gpus = e.get("gpus")
+    if gpus is not None and not (objects(gpus) and gpus and all(is_text(g.get("model")) and is_step(g.get("count")) and g["count"] for g in gpus)):
+        errors['submission.json: evaluation.gpus must be a list like [{"model": "NVIDIA A100 80GB", "count": 8}]'].append(repr(gpus))
+    hours = e.get("hours")
+    if hours is not None and not (type(hours) in (int, float) and math.isfinite(hours) and hours > 0):
+        errors["submission.json: evaluation.hours must be a number above 0"].append(repr(hours))
+    code = e.get("code")
+    if code is not None:
+        repo, commit = (code.get("repo"), code.get("commit")) if isinstance(code, dict) else (None, None)
+        if not is_text(repo) or not re.fullmatch(r"https://[^/\s]+/[^\s?#]+", repo) or re.search(r"/(tree|blob|commit)/", repo):
+            errors["submission.json: evaluation.code.repo must be the repository's https address, without a branch"].append(repr(repo))
+        if not is_text(commit) or not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", commit):
+            errors["submission.json: evaluation.code.commit must be the full hash (git rev-parse HEAD)"].append(repr(commit))
+    if e.get("notes") is not None and not isinstance(e["notes"], str):
+        errors["submission.json: evaluation.notes must be text"].append(repr(e["notes"]))
+
+
 def check_run(root):
     """Check submission.json. Returns the step limit of each suite, {} if it gives none we can use."""
     try:
@@ -47,6 +85,7 @@ def check_run(root):
         return {}
     if run.get("benchmark") != "libero":
         errors['submission.json: "benchmark" must be "libero"'].append(repr(run.get("benchmark")))
+    check_evaluation(run)
     parts = {}
     for part, keys in REQUIRED.items():
         parts[part] = run.get(part) or {}
