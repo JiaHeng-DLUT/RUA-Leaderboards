@@ -30,6 +30,8 @@
 - **2026-12-24:** Added [SPAR-9B-RL-LIBERO-Fast](https://github.com/Littleor/RUA-Leaderboards/pull/1) and [PyRUA-Coder-1.0](https://github.com/Littleor/RUA-Leaderboards/pull/2), the first results submitted as pull requests.
 - **2026-12-23:** Released the [website](https://littleor.github.io/RUA-Leaderboards/) with the first results on [LIBERO](#libero).
 
+Every agent added has its own entry on the [News page](https://littleor.github.io/RUA-Leaderboards/news/).
+
 ## Results
 
 One table per benchmark: [LIBERO](#libero) and [RoboDojo](#robodojo), which is open for submissions.
