@@ -1,0 +1,31 @@
+{
+ "benchmark": "robodojo",
+ "agent": {
+  "name": "SPAR-9B-RL-RoboDojo",
+  "params": "9B",
+  "interface": "json",
+  "description": "Outputs one JSON action per turn, without reasoning first.",
+  "links": {
+   "paper": "https://arxiv.org/abs/2612.22941",
+   "project_page": "https://manyuan97.github.io/spar/",
+   "code": "https://github.com/manyuan97/spar",
+   "model": "https://huggingface.co/manyuan97/SPAR-9B-RL-RoboDojo"
+  }
+ },
+ "protocol": {
+  "sampling": {"temperature": 0.5, "top_p": 0.95, "max_tokens": 192},
+  "budget": "192 generated tokens per turn; full history, up to 260,096 tokens; no turn limit",
+  "extra_models": [],
+  "trained_on_eval_init_states": false,
+  "replaced_layouts": [],
+  "notes": "Simulated on NVIDIA A100 GPUs, which have no RT cores and no DLSS Ray Reconstruction, so the camera images can differ from those of other cards."
+ },
+ "software": {
+  "robodojo": "d419d611ff7c5541be986c43e63420fa70e792c8",
+  "robodojo_assets": "7289160159f99f9a65d3dc56921b053e14676326",
+  "isaac_sim": "5.1.0",
+  "isaac_lab": "afca7b09d60d",
+  "curobo": "895c6517243f8cb091c73c018c8167192d39599a",
+  "vllm": "0.34.0"
+ }
+}

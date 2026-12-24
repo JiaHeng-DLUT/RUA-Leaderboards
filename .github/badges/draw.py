@@ -29,7 +29,8 @@ from fontTools.pens.transformPen import TransformPen
 from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import instantiateVariableFont
 
-BENCHES = {"libero": "LIBERO"}  # folder in data/ -> name on the badge
+BENCHES = {"libero": "LIBERO", "robodojo": "RoboDojo"}  # folder in data/ -> name on the badge
+APART = {"open"}  # a RoboDojo dimension that its average leaves out
 SITE = "https://littleor.github.io/RUA-Leaderboards"
 RAW = "https://raw.githubusercontent.com/Littleor/RUA-Leaderboards/badges"
 
@@ -46,6 +47,18 @@ COLORS = {  # class: attribute, light, dark
 fonts = {}
 
 
+def suites_of(bench):
+    """What the average is over: sample -> its suite, or None for one that does not count."""
+    with open(f"{DATA}/{bench}/tasks.csv", encoding="utf-8") as f:
+        dimension = {row["task"]: row.get("dimension") for row in csv.DictReader(f)}
+
+    def suite(sample):
+        task = sample.rsplit("-", 1)[0]
+        name = dimension[task] or task.split("-")[0]  # LIBERO's tasks are named after their suite
+        return None if name in APART else name
+    return suite
+
+
 def ranking(bench):
     """[(rank, agent)], best first, as the site ranks: by the average over suites, each suite weighing the same.
 
@@ -54,6 +67,7 @@ def ranking(bench):
     rows = []
     with open(f"{DATA}/{bench}/agents.json", encoding="utf-8") as f:
         agents = json.load(f)
+    suite = suites_of(bench)
     for agent in agents:
         if not re.fullmatch(r"[a-z0-9-]+", agent["id"]):
             sys.exit(f"{bench}: bad id {agent['id']!r}")
@@ -63,7 +77,8 @@ def ranking(bench):
             suites = collections.defaultdict(list)
             with open(f"{DATA}/{bench}/results/{agent['id']}.csv", encoding="utf-8") as f:
                 for row in csv.DictReader(f):
-                    suites[row["sample"].split("-")[0]].append(int(row["success"]))
+                    suites[suite(row["sample"])].append(int(row["success"]))
+            suites.pop(None, None)
             average = sum(sum(s) / len(s) for s in suites.values()) / len(suites)
         rows.append((average, agent))
     rows.sort(key=lambda r: -r[0])
@@ -159,8 +174,10 @@ def badge(name, bench, rank):
 
 
 def snippet(agent, path, base=""):
+    bench = path.split("/")[0]
+    page = SITE if bench == "libero" else f"{SITE}/{bench}"  # the first benchmark's pages are at the site's root
     name = re.sub(r"([\\\[\]])", r"\\\1", agent["name"])
-    return f"[![{name} on the RUA Leaderboard]({base}{path})]({SITE}/model/{agent['id']}/)"
+    return f"[![{name} on the RUA Leaderboard]({base}{path})]({page}/model/{agent['id']}/)"
 
 
 def main():
@@ -176,9 +193,12 @@ def main():
             continue
         if bench not in BENCHES:
             sys.exit(f"{bench}: add its name to BENCHES")
+        ranked = ranking(bench)
+        if not ranked:  # open for submissions, but nothing here yet
+            continue
         os.makedirs(f"{out}/{bench}", exist_ok=True)
         page += ["", f"## {BENCHES[bench]}"]
-        for rank, agent in ranking(bench):
+        for rank, agent in ranked:
             if "reported" in agent:  # no results here, only its paper's numbers
                 continue
             path = f"{bench}/{agent['id']}.svg"

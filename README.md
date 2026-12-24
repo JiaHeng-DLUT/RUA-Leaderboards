@@ -26,12 +26,13 @@
 
 ## News
 
+- **2026-12-24:** 3D replay now supports [RoboDojo](#robodojo). We still have no results for it, so it is **open for submissions**: [send us yours](submission/robodojo/SUBMIT.md), so that others can look them up and cite your paper!
 - **2026-12-24:** Added [SPAR-9B-RL-LIBERO-Fast](https://github.com/Littleor/RUA-Leaderboards/pull/1) and [PyRUA-Coder-1.0](https://github.com/Littleor/RUA-Leaderboards/pull/2), the first results submitted as pull requests.
 - **2026-12-23:** Released the [website](https://littleor.github.io/RUA-Leaderboards/) with the first results on [LIBERO](#libero).
 
 ## Results
 
-One table per benchmark. LIBERO is the first; RoboDojo is next.
+One table per benchmark: [LIBERO](#libero) and [RoboDojo](#robodojo), which is open for submissions.
 
 ### LIBERO
 
@@ -63,13 +64,19 @@ Before comparing two agents:
 - **A score describes the agent together with its harness.** Budgets (steps, calls, time), extra models (such as SAM3 or a VLA) and the moment the goal is checked differ.
 - **`notes` in [`agents.json`](data/libero/agents.json)** lists what is particular to a run, for example initial states that were also used in training.
 
+### RoboDojo
+
+2,100 samples: 42 tasks × 50 layouts, in five dimensions.
+
+**No results yet.** Online 3D replay is already fully supported for RoboDojo. But our compute is limited, so we are evaluating only some of the released checkpoints ourselves. We would love to have yours: once your results are here, others can look them up, replay them and cite your paper. [How to submit](submission/robodojo/SUBMIT.md)
+
 ## Data
 
 ```text
 data/<benchmark>/
   results/<agent>.csv   one row per sample: 1 passed, 0 failed
   agents.json           name, size, interface, links and notes of each agent
-  tasks.csv             the tasks and their instructions
+  tasks.csv             the tasks
 ```
 
 ```csv
@@ -78,7 +85,7 @@ spatial-00-00,1
 spatial-00-01,1
 ```
 
-Prompts, model outputs and 3D replays are on the [website](https://littleor.github.io/RUA-Leaderboards/), where you can open the rollouts one by one. Here, only the two samples in [`example/`](example) have them.
+Prompts, model outputs and 3D replays are on the [website](https://littleor.github.io/RUA-Leaderboards/), where you can open the rollouts one by one. Here, only the samples in [`example/`](example) have traces and states.
 
 A sample is `<suite>-<task>-<initial state>`. `spatial-00-07` is LIBERO-Spatial, task 0, initial state 7, in LIBERO's default task order and with its own init-state files.
 
@@ -88,6 +95,8 @@ A sample is `<suite>-<task>-<initial state>`. `spatial-00-07` is LIBERO-Spatial,
 | `object` | `libero_object` |
 | `goal` | `libero_goal` |
 | `long` | `libero_10` |
+
+For RoboDojo, a sample is `<config>-<layout>`: `stack_bowls-07` is layout 7 of `stack_bowls`. [`tasks.csv`](data/robodojo/tasks.csv) has all 54 configs and their dimensions.
 
 ### Score a subset
 
@@ -111,9 +120,11 @@ Put your run in one folder, upload it to Hugging Face and [open a pull request](
 
 | | |
 |---|---|
-| [`SUBMIT.md`](SUBMIT.md) | what to send, and how; a coding agent can follow it too |
-| [`check.py`](check.py) | checks a submission folder, prints its scores and writes the CSV for the pull request |
-| [`example/`](example) | two real samples of TurboRUA-SFT in the submission format |
+| [`SUBMIT.md`](SUBMIT.md) | the steps and the files, the same for every benchmark; a coding agent can follow it too |
+| [`submission/libero/SUBMIT.md`](submission/libero/SUBMIT.md) | LIBERO: its samples, its own fields and how to record its states |
+| [`submission/robodojo/SUBMIT.md`](submission/robodojo/SUBMIT.md) | the same for RoboDojo, with the [recorder](submission/robodojo/recorder.py) for its 3D replays |
+| [`check.py`](check.py) | checks the folder you submit, prints its scores and writes the CSV for the pull request |
+| [`example/`](example) | two real samples each of [LIBERO](example/libero) and [RoboDojo](example/robodojo) in the submission format |
 
 Found a wrong result? [Open an issue](https://github.com/Littleor/RUA-Leaderboards/issues) with the agent and the sample id.
 

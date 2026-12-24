@@ -1,0 +1,1954 @@
+{
+ "sample": "stack_bowls-02",
+ "instruction": "Stack the three bowls together.",
+ "turns": [
+  {
+   "input": [
+    {
+     "type": "text",
+     "role": "system",
+     "text": "You are controlling a robot. Each turn you see the robot's current state and its camera images, and you respond with the next action.\n\n## OBSERVATION\n\nThe robot is made of named parts, and each part has named quantities you can set. Every turn begins with the current value of every such quantity, grouped by part, followed by the camera images:\n\n{\"<part>\": {\"<quantity>\": <value>, ...}, ...}\n\nLengths are in centimeters and angles in radians; any other quantity is a plain number. Nothing beyond these names is given about what each quantity corresponds to.\n\n## ACTION\n\nThe action changes the listed quantities by these amounts:\n\n{\"<part>\": {\"<quantity>\": <change>, ...}, ...}\n\nWrite the change of every quantity; 0 leaves a quantity as it is.\n\n## EXECUTION\n\nThe action ends once every target is reached and the robot is at rest. If something keeps a target from being reached, the robot stops there and the action ends. Either way, you then receive the next observation.\n\n## RESPONSE FORMAT\n\nEnd your response with exactly one fenced json block containing the action, and nothing after it:\n\n```json\n<action>\n```\n\n## ENVIRONMENT\n\nRobot and frame:\n- left_arm and right_arm share one frame. The origin is midway between the two arms' bases, at the height they are mounted at; +x points forward, +y to the robot's left, +z up.\n- left_arm works on the +y side, right_arm on the -y side.\n\nGripper orientation:\n- Both grippers start pointing forward (roll -1.57, pitch 0, yaw 1.57).\n- To grasp from above, first turn the gripper to point down: from the start, a roll change of +1.57 points it straight down.\n- Pointing down, yaw turns the gripper about the vertical: at yaw 1.57 its fingers sit on its left and right and pinch along y; at yaw 0 they sit in front and behind and pinch along x.\n\nCameras:\n- head: fixed above the robot, looking forward and down. Up in the image is +x (farther from the robot), left is +y.\n- left_wrist, right_wrist: one on each gripper, looking along its fingers, which show at the left and right edges of the image. With the gripper pointing straight down at yaw 1.57, up in the image is +x and left is +y.\n\nEnding:\n- The episode ends by itself as soon as the task is done: while observations keep coming, the task is not done yet.\n- Unless the task is to end up holding something, it is done only once both arms are back near the values they started with.\n\nAnswer format:\n- Every action lists all four parts with every quantity; write 0 for whatever should not change. For example, this action only lowers the right gripper by 5 and closes it:\n```json\n{\"left_arm\": {\"x\": 0, \"y\": 0, \"z\": 0, \"roll\": 0, \"pitch\": 0, \"yaw\": 0}, \"right_arm\": {\"x\": 0, \"y\": 0, \"z\": -5, \"roll\": 0, \"pitch\": 0, \"yaw\": 0}, \"left_gripper\": {\"width\": 0}, \"right_gripper\": {\"width\": -1}}\n```\n\n## TASK\n\nStack the three bowls together."
+    },
+    {
+     "type": "text",
+     "text": "{\"left_arm\": {\"x\": 25.3, \"y\": 30.0, \"z\": 15.7, \"roll\": -1.57, \"pitch\": 0.0, \"yaw\": 1.57}, \"right_arm\": {\"x\": 25.3, \"y\": -30.0, \"z\": 15.7, \"roll\": -1.57, \"pitch\": 0.0, \"yaw\": 1.57}, \"left_gripper\": {\"width\": 8.8}, \"right_gripper\": {\"width\": 8.8}}\n\nThe current camera frames follow. End your response with one json block containing the next action."
+    },
+    {
+     "type": "text",
+     "text": "[head]"
+    },
+    {
+     "type": "image",
+     "camera": "head"
+    },
+    {
+     "type": "text",
+     "text": "[left_wrist]"
+    },
+    {
+     "type": "image",
+     "camera": "left_wrist"
+    },
+    {
+     "type": "text",
+     "text": "[right_wrist]"
+    },
+    {
+     "type": "image",
+     "camera": "right_wrist"
+    }
+   ],
+   "output": "```json\n{\"left_arm\": {\"x\": 0, \"y\": 0, \"z\": 0, \"roll\": 0, \"pitch\": 0, \"yaw\": 0}, \"right_arm\": {\"x\": 1.8, \"y\": -5.3, \"z\": 0.2, \"roll\": 0.32, \"pitch\": -0.03, \"yaw\": 0.01}, \"left_gripper\": {\"width\": 0}, \"right_gripper\": {\"width\": 0}}\n```",
+   "calls": [
+    {
+     "name": "action",
+     "args": {
+      "left_arm": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0,
+       "roll": 0.0,
+       "pitch": 0.0,
+       "yaw": 0.0
+      },
+      "right_arm": {
+       "x": 1.8,
+       "y": -5.3,
+       "z": 0.2,
+       "roll": 0.32,
+       "pitch": -0.03,
+       "yaw": 0.01
+      },
+      "left_gripper": {
+       "width": 0.0
+      },
+      "right_gripper": {
+       "width": 0.0
+      }
+     },
+     "result": "reached",
+     "steps": [
+      0,
+      4
+     ]
+    }
+   ]
+  },
+  {
+   "input": [
+    {
+     "type": "text",
+     "text": "{\"left_arm\": {\"x\": 25.3, \"y\": 30.0, \"z\": 15.7, \"roll\": -1.57, \"pitch\": 0.0, \"yaw\": 1.57}, \"right_arm\": {\"x\": 27.1, \"y\": -35.3, \"z\": 15.9, \"roll\": -1.25, \"pitch\": -0.03, \"yaw\": 1.58}, \"left_gripper\": {\"width\": 8.8}, \"right_gripper\": {\"width\": 8.8}}\n\nThe current camera frames follow. End your response with one json block containing the next action."
+    },
+    {
+     "type": "text",
+     "text": "[head]"
+    },
+    {
+     "type": "image",
+     "camera": "head"
+    },
+    {
+     "type": "text",
+     "text": "[left_wrist]"
+    },
+    {
+     "type": "image",
+     "camera": "left_wrist"
+    },
+    {
+     "type": "text",
+     "text": "[right_wrist]"
+    },
+    {
+     "type": "image",
+     "camera": "right_wrist"
+    }
+   ],
+   "output": "```json\n{\"left_arm\": {\"x\": 0, \"y\": 0, \"z\": 0, \"roll\": 0, \"pitch\": 0, \"yaw\": 0}, \"right_arm\": {\"x\": 2.5, \"y\": -4.7, \"z\": -1.1, \"roll\": 0.34, \"pitch\": -0.05, \"yaw\": -0.02}, \"left_gripper\": {\"width\": 0}, \"right_gripper\": {\"width\": 0}}\n```",
+   "calls": [
+    {
+     "name": "action",
+     "args": {
+      "left_arm": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0,
+       "roll": 0.0,
+       "pitch": 0.0,
+       "yaw": 0.0
+      },
+      "right_arm": {
+       "x": 2.5,
+       "y": -4.7,
+       "z": -1.1,
+       "roll": 0.34,
+       "pitch": -0.05,
+       "yaw": -0.02
+      },
+      "left_gripper": {
+       "width": 0.0
+      },
+      "right_gripper": {
+       "width": 0.0
+      }
+     },
+     "result": "reached",
+     "steps": [
+      4,
+      7
+     ]
+    }
+   ]
+  },
+  {
+   "input": [
+    {
+     "type": "text",
+     "text": "{\"left_arm\": {\"x\": 25.3, \"y\": 30.0, \"z\": 15.7, \"roll\": -1.57, \"pitch\": 0.0, \"yaw\": 1.57}, \"right_arm\": {\"x\": 29.5, \"y\": -39.8, \"z\": 14.9, \"roll\": -0.93, \"pitch\": -0.08, \"yaw\": 1.56}, \"left_gripper\": {\"width\": 8.8}, \"right_gripper\": {\"width\": 8.8}}\n\nThe current camera frames follow. End your response with one json block containing the next action."
+    },
+    {
+     "type": "text",
+     "text": "[head]"
+    },
+    {
+     "type": "image",
+     "camera": "head"
+    },
+    {
+     "type": "text",
+     "text": "[left_wrist]"
+    },
+    {
+     "type": "image",
+     "camera": "left_wrist"
+    },
+    {
+     "type": "text",
+     "text": "[right_wrist]"
+    },
+    {
+     "type": "image",
+     "camera": "right_wrist"
+    }
+   ],
+   "output": "```json\n{\"left_arm\": {\"x\": 0, \"y\": 0, \"z\": 0, \"roll\": 0, \"pitch\": 0, \"yaw\": 0}, \"right_arm\": {\"x\": 2.8, \"y\": -2.9, \"z\": -2.3, \"roll\": 0.26, \"pitch\": -0.06, \"yaw\": -0.04}, \"left_gripper\": {\"width\": 0}, \"right_gripper\": {\"width\": 0}}\n```",
+   "calls": [
+    {
+     "name": "action",
+     "args": {
+      "left_arm": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0,
+       "roll": 0.0,
+       "pitch": 0.0,
+       "yaw": 0.0
+      },
+      "right_arm": {
+       "x": 2.8,
+       "y": -2.9,
+       "z": -2.3,
+       "roll": 0.26,
+       "pitch": -0.06,
+       "yaw": -0.04
+      },
+      "left_gripper": {
+       "width": 0.0
+      },
+      "right_gripper": {
+       "width": 0.0
+      }
+     },
+     "result": "reached",
+     "steps": [
+      7,
+      10
+     ]
+    }
+   ]
+  },
+  {
+   "input": [
+    {
+     "type": "text",
+     "text": "{\"left_arm\": {\"x\": 25.3, \"y\": 30.0, \"z\": 15.7, \"roll\": -1.57, \"pitch\": 0.0, \"yaw\": 1.57}, \"right_arm\": {\"x\": 32.2, \"y\": -42.6, \"z\": 12.8, \"roll\": -0.68, \"pitch\": -0.13, \"yaw\": 1.52}, \"left_gripper\": {\"width\": 8.8}, \"right_gripper\": {\"width\": 8.8}}\n\nThe current camera frames follow. End your response with one json block containing the next action."
+    },
+    {
+     "type": "text",
+     "text": "[head]"
+    },
+    {
+     "type": "image",
+     "camera": "head"
+    },
+    {
+     "type": "text",
+     "text": "[left_wrist]"
+    },
+    {
+     "type": "image",
+     "camera": "left_wrist"
+    },
+    {
+     "type": "text",
+     "text": "[right_wrist]"
+    },
+    {
+     "type": "image",
+     "camera": "right_wrist"
+    }
+   ],
+   "output": "```json\n{\"left_arm\": {\"x\": 0, \"y\": 0, \"z\": 0, \"roll\": 0, \"pitch\": 0, \"yaw\": 0}, \"right_arm\": {\"x\": 2.3, \"y\": -1.1, \"z\": -4.9, \"roll\": 0.21, \"pitch\": -0.06, \"yaw\": -0.05}, \"left_gripper\": {\"width\": 0}, \"right_gripper\": {\"width\": 0}}\n```",
+   "calls": [
+    {
+     "name": "action",
+     "args": {
+      "left_arm": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0,
+       "roll": 0.0,
+       "pitch": 0.0,
+       "yaw": 0.0
+      },
+      "right_arm": {
+       "x": 2.3,
+       "y": -1.1,
+       "z": -4.9,
+       "roll": 0.21,
+       "pitch": -0.06,
+       "yaw": -0.05
+      },
+      "left_gripper": {
+       "width": 0.0
+      },
+      "right_gripper": {
+       "width": 0.0
+      }
+     },
+     "result": "reached",
+     "steps": [
+      10,
+      13
+     ]
+    }
+   ]
+  },
+  {
+   "input": [
+    {
+     "type": "text",
+     "text": "{\"left_arm\": {\"x\": 25.3, \"y\": 30.0, \"z\": 15.7, \"roll\": -1.57, \"pitch\": 0.0, \"yaw\": 1.57}, \"right_arm\": {\"x\": 34.4, \"y\": -43.7, \"z\": 8.1, \"roll\": -0.49, \"pitch\": -0.19, \"yaw\": 1.48}, \"left_gripper\": {\"width\": 8.8}, \"right_gripper\": {\"width\": 8.8}}\n\nThe current camera frames follow. End your response with one json block containing the next action."
+    },
+    {
+     "type": "text",
+     "text": "[head]"
+    },
+    {
+     "type": "image",
+     "camera": "head"
+    },
+    {
+     "type": "text",
+     "text": "[left_wrist]"
+    },
+    {
+     "type": "image",
+     "camera": "left_wrist"
+    },
+    {
+     "type": "text",
+     "text": "[right_wrist]"
+    },
+    {
+     "type": "image",
+     "camera": "right_wrist"
+    }
+   ],
+   "output": "```json\n{\"left_arm\": {\"x\": 0, \"y\": 0, \"z\": 0, \"roll\": 0, \"pitch\": 0, \"yaw\": 0}, \"right_arm\": {\"x\": 1.2, \"y\": -0.6, \"z\": -4.7, \"roll\": 0.13, \"pitch\": -0.03, \"yaw\": -0.04}, \"left_gripper\": {\"width\": 0}, \"right_gripper\": {\"width\": 0}}\n```",
+   "calls": [
+    {
+     "name": "action",
+     "args": {
+      "left_arm": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0,
+       "roll": 0.0,
+       "pitch": 0.0,
+       "yaw": 0.0
+      },
+      "right_arm": {
+       "x": 1.2,
+       "y": -0.6,
+       "z": -4.7,
+       "roll": 0.13,
+       "pitch": -0.03,
+       "yaw": -0.04
+      },
+      "left_gripper": {
+       "width": 0.0
+      },
+      "right_gripper": {
+       "width": 0.0
+      }
+     },
+     "result": "reached",
+     "steps": [
+      13,
+      16
+     ]
+    }
+   ]
+  },
+  {
+   "input": [
+    {
+     "type": "text",
+     "text": "{\"left_arm\": {\"x\": 25.3, \"y\": 30.0, \"z\": 15.7, \"roll\": -1.57, \"pitch\": 0.0, \"yaw\": 1.57}, \"right_arm\": {\"x\": 35.6, \"y\": -44.2, \"z\": 3.7, \"roll\": -0.36, \"pitch\": -0.22, \"yaw\": 1.44}, \"left_gripper\": {\"width\": 8.8}, \"right_gripper\": {\"width\": 8.8}}\n\nThe current camera frames follow. End your response with one json block containing the next action."
+    },
+    {
+     "type": "text",
+     "text": "[head]"
+    },
+    {
+     "type": "image",
+     "camera": "head"
+    },
+    {
+     "type": "text",
+     "text": "[left_wrist]"
+    },
+    {
+     "type": "image",
+     "camera": "left_wrist"
+    },
+    {
+     "type": "text",
+     "text": "[right_wrist]"
+    },
+    {
+     "type": "image",
+     "camera": "right_wrist"
+    }
+   ],
+   "output": "```json\n{\"left_arm\": {\"x\": 0, \"y\": 0, \"z\": 0, \"roll\": 0, \"pitch\": 0, \"yaw\": 0}, \"right_arm\": {\"x\": -0.2, \"y\": 1.5, \"z\": 0.3, \"roll\": 0.03, \"pitch\": -0.07, \"yaw\": 0.03}, \"left_gripper\": {\"width\": 0}, \"right_gripper\": {\"width\": -8.8}}\n```",
+   "calls": [
+    {
+     "name": "action",
+     "args": {
+      "left_arm": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0,
+       "roll": 0.0,
+       "pitch": 0.0,
+       "yaw": 0.0
+      },
+      "right_arm": {
+       "x": -0.2,
+       "y": 1.5,
+       "z": 0.3,
+       "roll": 0.03,
+       "pitch": -0.07,
+       "yaw": 0.03
+      },
+      "left_gripper": {
+       "width": 0.0
+      },
+      "right_gripper": {
+       "width": -8.8
+      }
+     },
+     "result": "reached",
+     "steps": [
+      16,
+      24
+     ]
+    }
+   ]
+  },
+  {
+   "input": [
+    {
+     "type": "text",
+     "text": "{\"left_arm\": {\"x\": 25.3, \"y\": 30.0, \"z\": 15.7, \"roll\": -1.57, \"pitch\": 0.0, \"yaw\": 1.57}, \"right_arm\": {\"x\": 35.4, \"y\": -42.7, \"z\": 4.0, \"roll\": -0.33, \"pitch\": -0.29, \"yaw\": 1.47}, \"left_gripper\": {\"width\": 8.8}, \"right_gripper\": {\"width\": 1.4}}\n\nThe current camera frames follow. End your response with one json block containing the next action."
+    },
+    {
+     "type": "text",
+     "text": "[head]"
+    },
+    {
+     "type": "image",
+     "camera": "head"
+    },
+    {
+     "type": "text",
+     "text": "[left_wrist]"
+    },
+    {
+     "type": "image",
+     "camera": "left_wrist"
+    },
+    {
+     "type": "text",
+     "text": "[right_wrist]"
+    },
+    {
+     "type": "image",
+     "camera": "right_wrist"
+    }
+   ],
+   "output": "```json\n{\"left_arm\": {\"x\": 0, \"y\": 0, \"z\": 0, \"roll\": 0, \"pitch\": 0, \"yaw\": 0}, \"right_arm\": {\"x\": -1.5, \"y\": 4.7, \"z\": 5.8, \"roll\": -0.03, \"pitch\": -0.13, \"yaw\": 0.04}, \"left_gripper\": {\"width\": 0}, \"right_gripper\": {\"width\": 0}}\n```",
+   "calls": [
+    {
+     "name": "action",
+     "args": {
+      "left_arm": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0,
+       "roll": 0.0,
+       "pitch": 0.0,
+       "yaw": 0.0
+      },
+      "right_arm": {
+       "x": -1.5,
+       "y": 4.7,
+       "z": 5.8,
+       "roll": -0.03,
+       "pitch": -0.13,
+       "yaw": 0.04
+      },
+      "left_gripper": {
+       "width": 0.0
+      },
+      "right_gripper": {
+       "width": 0.0
+      }
+     },
+     "result": "reached",
+     "steps": [
+      24,
+      28
+     ]
+    }
+   ]
+  },
+  {
+   "input": [
+    {
+     "type": "text",
+     "text": "{\"left_arm\": {\"x\": 25.3, \"y\": 30.0, \"z\": 15.7, \"roll\": -1.57, \"pitch\": 0.0, \"yaw\": 1.57}, \"right_arm\": {\"x\": 34.0, \"y\": -38.2, \"z\": 9.6, \"roll\": -0.36, \"pitch\": -0.41, \"yaw\": 1.51}, \"left_gripper\": {\"width\": 8.8}, \"right_gripper\": {\"width\": 1.1}}\n\nThe current camera frames follow. End your response with one json block containing the next action."
+    },
+    {
+     "type": "text",
+     "text": "[head]"
+    },
+    {
+     "type": "image",
+     "camera": "head"
+    },
+    {
+     "type": "text",
+     "text": "[left_wrist]"
+    },
+    {
+     "type": "image",
+     "camera": "left_wrist"
+    },
+    {
+     "type": "text",
+     "text": "[right_wrist]"
+    },
+    {
+     "type": "image",
+     "camera": "right_wrist"
+    }
+   ],
+   "output": "```json\n{\"left_arm\": {\"x\": 0, \"y\": 0, \"z\": 0, \"roll\": 0, \"pitch\": 0, \"yaw\": 0}, \"right_arm\": {\"x\": -2.2, \"y\": 6, \"z\": 4.6, \"roll\": -0.03, \"pitch\": -0.08, \"yaw\": 0.04}, \"left_gripper\": {\"width\": 0}, \"right_gripper\": {\"width\": 0}}\n```",
+   "calls": [
+    {
+     "name": "action",
+     "args": {
+      "left_arm": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0,
+       "roll": 0.0,
+       "pitch": 0.0,
+       "yaw": 0.0
+      },
+      "right_arm": {
+       "x": -2.2,
+       "y": 6.0,
+       "z": 4.6,
+       "roll": -0.03,
+       "pitch": -0.08,
+       "yaw": 0.04
+      },
+      "left_gripper": {
+       "width": 0.0
+      },
+      "right_gripper": {
+       "width": 0.0
+      }
+     },
+     "result": "reached",
+     "steps": [
+      28,
+      32
+     ]
+    }
+   ]
+  },
+  {
+   "input": [
+    {
+     "type": "text",
+     "text": "{\"left_arm\": {\"x\": 25.3, \"y\": 30.0, \"z\": 15.7, \"roll\": -1.57, \"pitch\": 0.0, \"yaw\": 1.57}, \"right_arm\": {\"x\": 31.9, \"y\": -32.3, \"z\": 14.0, \"roll\": -0.39, \"pitch\": -0.49, \"yaw\": 1.55}, \"left_gripper\": {\"width\": 8.8}, \"right_gripper\": {\"width\": 1.1}}\n\nThe current camera frames follow. End your response with one json block containing the next action."
+    },
+    {
+     "type": "text",
+     "text": "[head]"
+    },
+    {
+     "type": "image",
+     "camera": "head"
+    },
+    {
+     "type": "text",
+     "text": "[left_wrist]"
+    },
+    {
+     "type": "image",
+     "camera": "left_wrist"
+    },
+    {
+     "type": "text",
+     "text": "[right_wrist]"
+    },
+    {
+     "type": "image",
+     "camera": "right_wrist"
+    }
+   ],
+   "output": "```json\n{\"left_arm\": {\"x\": 0, \"y\": 0, \"z\": 0, \"roll\": 0, \"pitch\": 0, \"yaw\": 0}, \"right_arm\": {\"x\": -2.5, \"y\": 6.8, \"z\": 2.2, \"roll\": 0.01, \"pitch\": -0.04, \"yaw\": 0.02}, \"left_gripper\": {\"width\": 0}, \"right_gripper\": {\"width\": 0}}\n```",
+   "calls": [
+    {
+     "name": "action",
+     "args": {
+      "left_arm": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0,
+       "roll": 0.0,
+       "pitch": 0.0,
+       "yaw": 0.0
+      },
+      "right_arm": {
+       "x": -2.5,
+       "y": 6.8,
+       "z": 2.2,
+       "roll": 0.01,
+       "pitch": -0.04,
+       "yaw": 0.02
+      },
+      "left_gripper": {
+       "width": 0.0
+      },
+      "right_gripper": {
+       "width": 0.0
+      }
+     },
+     "result": "reached",
+     "steps": [
+      32,
+      36
+     ]
+    }
+   ]
+  },
+  {
+   "input": [
+    {
+     "type": "text",
+     "text": "{\"left_arm\": {\"x\": 25.3, \"y\": 30.0, \"z\": 15.7, \"roll\": -1.57, \"pitch\": 0.0, \"yaw\": 1.57}, \"right_arm\": {\"x\": 29.4, \"y\": -25.7, \"z\": 16.1, \"roll\": -0.38, \"pitch\": -0.53, \"yaw\": 1.57}, \"left_gripper\": {\"width\": 8.8}, \"right_gripper\": {\"width\": 1.1}}\n\nThe current camera frames follow. End your response with one json block containing the next action."
+    },
+    {
+     "type": "text",
+     "text": "[head]"
+    },
+    {
+     "type": "image",
+     "camera": "head"
+    },
+    {
+     "type": "text",
+     "text": "[left_wrist]"
+    },
+    {
+     "type": "image",
+     "camera": "left_wrist"
+    },
+    {
+     "type": "text",
+     "text": "[right_wrist]"
+    },
+    {
+     "type": "image",
+     "camera": "right_wrist"
+    }
+   ],
+   "output": "```json\n{\"left_arm\": {\"x\": 0, \"y\": 0, \"z\": 0, \"roll\": 0, \"pitch\": 0, \"yaw\": 0}, \"right_arm\": {\"x\": -2.8, \"y\": 7.5, \"z\": 0.2, \"roll\": 0.03, \"pitch\": -0.02, \"yaw\": 0.01}, \"left_gripper\": {\"width\": 0}, \"right_gripper\": {\"width\": 0}}\n```",
+   "calls": [
+    {
+     "name": "action",
+     "args": {
+      "left_arm": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0,
+       "roll": 0.0,
+       "pitch": 0.0,
+       "yaw": 0.0
+      },
+      "right_arm": {
+       "x": -2.8,
+       "y": 7.5,
+       "z": 0.2,
+       "roll": 0.03,
+       "pitch": -0.02,
+       "yaw": 0.01
+      },
+      "left_gripper": {
+       "width": 0.0
+      },
+      "right_gripper": {
+       "width": 0.0
+      }
+     },
+     "result": "reached",
+     "steps": [
+      36,
+      41
+     ]
+    }
+   ]
+  },
+  {
+   "input": [
+    {
+     "type": "text",
+     "text": "{\"left_arm\": {\"x\": 25.3, \"y\": 30.0, \"z\": 15.7, \"roll\": -1.57, \"pitch\": 0.0, \"yaw\": 1.57}, \"right_arm\": {\"x\": 26.7, \"y\": -18.4, \"z\": 16.3, \"roll\": -0.35, \"pitch\": -0.55, \"yaw\": 1.58}, \"left_gripper\": {\"width\": 8.8}, \"right_gripper\": {\"width\": 1.1}}\n\nThe current camera frames follow. End your response with one json block containing the next action."
+    },
+    {
+     "type": "text",
+     "text": "[head]"
+    },
+    {
+     "type": "image",
+     "camera": "head"
+    },
+    {
+     "type": "text",
+     "text": "[left_wrist]"
+    },
+    {
+     "type": "image",
+     "camera": "left_wrist"
+    },
+    {
+     "type": "text",
+     "text": "[right_wrist]"
+    },
+    {
+     "type": "image",
+     "camera": "right_wrist"
+    }
+   ],
+   "output": "```json\n{\"left_arm\": {\"x\": 0, \"y\": 0, \"z\": 0, \"roll\": 0, \"pitch\": 0, \"yaw\": 0}, \"right_arm\": {\"x\": -2.2, \"y\": 5.5, \"z\": -1.7, \"roll\": 0.06, \"pitch\": 0, \"yaw\": -0.01}, \"left_gripper\": {\"width\": 0}, \"right_gripper\": {\"width\": 0}}\n```",
+   "calls": [
+    {
+     "name": "action",
+     "args": {
+      "left_arm": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0,
+       "roll": 0.0,
+       "pitch": 0.0,
+       "yaw": 0.0
+      },
+      "right_arm": {
+       "x": -2.2,
+       "y": 5.5,
+       "z": -1.7,
+       "roll": 0.06,
+       "pitch": 0.0,
+       "yaw": -0.01
+      },
+      "left_gripper": {
+       "width": 0.0
+      },
+      "right_gripper": {
+       "width": 0.0
+      }
+     },
+     "result": "reached",
+     "steps": [
+      41,
+      45
+     ]
+    }
+   ]
+  },
+  {
+   "input": [
+    {
+     "type": "text",
+     "text": "{\"left_arm\": {\"x\": 25.3, \"y\": 30.0, \"z\": 15.7, \"roll\": -1.57, \"pitch\": 0.0, \"yaw\": 1.57}, \"right_arm\": {\"x\": 24.5, \"y\": -13.1, \"z\": 14.6, \"roll\": -0.29, \"pitch\": -0.55, \"yaw\": 1.57}, \"left_gripper\": {\"width\": 8.8}, \"right_gripper\": {\"width\": 1.1}}\n\nThe current camera frames follow. End your response with one json block containing the next action."
+    },
+    {
+     "type": "text",
+     "text": "[head]"
+    },
+    {
+     "type": "image",
+     "camera": "head"
+    },
+    {
+     "type": "text",
+     "text": "[left_wrist]"
+    },
+    {
+     "type": "image",
+     "camera": "left_wrist"
+    },
+    {
+     "type": "text",
+     "text": "[right_wrist]"
+    },
+    {
+     "type": "image",
+     "camera": "right_wrist"
+    }
+   ],
+   "output": "```json\n{\"left_arm\": {\"x\": 0, \"y\": 0, \"z\": 0, \"roll\": 0, \"pitch\": 0, \"yaw\": 0}, \"right_arm\": {\"x\": -1.5, \"y\": 3.1, \"z\": -3.5, \"roll\": 0.06, \"pitch\": 0.01, \"yaw\": -0.03}, \"left_gripper\": {\"width\": 0}, \"right_gripper\": {\"width\": 0}}\n```",
+   "calls": [
+    {
+     "name": "action",
+     "args": {
+      "left_arm": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0,
+       "roll": 0.0,
+       "pitch": 0.0,
+       "yaw": 0.0
+      },
+      "right_arm": {
+       "x": -1.5,
+       "y": 3.1,
+       "z": -3.5,
+       "roll": 0.06,
+       "pitch": 0.01,
+       "yaw": -0.03
+      },
+      "left_gripper": {
+       "width": 0.0
+      },
+      "right_gripper": {
+       "width": 0.0
+      }
+     },
+     "result": "reached",
+     "steps": [
+      45,
+      48
+     ]
+    }
+   ]
+  },
+  {
+   "input": [
+    {
+     "type": "text",
+     "text": "{\"left_arm\": {\"x\": 25.3, \"y\": 30.0, \"z\": 15.7, \"roll\": -1.57, \"pitch\": 0.0, \"yaw\": 1.57}, \"right_arm\": {\"x\": 23.1, \"y\": -10.1, \"z\": 11.2, \"roll\": -0.23, \"pitch\": -0.54, \"yaw\": 1.54}, \"left_gripper\": {\"width\": 8.8}, \"right_gripper\": {\"width\": 1.1}}\n\nThe current camera frames follow. End your response with one json block containing the next action."
+    },
+    {
+     "type": "text",
+     "text": "[head]"
+    },
+    {
+     "type": "image",
+     "camera": "head"
+    },
+    {
+     "type": "text",
+     "text": "[left_wrist]"
+    },
+    {
+     "type": "image",
+     "camera": "left_wrist"
+    },
+    {
+     "type": "text",
+     "text": "[right_wrist]"
+    },
+    {
+     "type": "image",
+     "camera": "right_wrist"
+    }
+   ],
+   "output": "```json\n{\"left_arm\": {\"x\": 0, \"y\": 0, \"z\": 0, \"roll\": 0, \"pitch\": 0, \"yaw\": 0}, \"right_arm\": {\"x\": 0.1, \"y\": -0.5, \"z\": -4.1, \"roll\": 0.05, \"pitch\": 0.03, \"yaw\": -0.04}, \"left_gripper\": {\"width\": 0}, \"right_gripper\": {\"width\": 0}}\n```",
+   "calls": [
+    {
+     "name": "action",
+     "args": {
+      "left_arm": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0,
+       "roll": 0.0,
+       "pitch": 0.0,
+       "yaw": 0.0
+      },
+      "right_arm": {
+       "x": 0.1,
+       "y": -0.5,
+       "z": -4.1,
+       "roll": 0.05,
+       "pitch": 0.03,
+       "yaw": -0.04
+      },
+      "left_gripper": {
+       "width": 0.0
+      },
+      "right_gripper": {
+       "width": 0.0
+      }
+     },
+     "result": "reached",
+     "steps": [
+      48,
+      51
+     ]
+    }
+   ]
+  },
+  {
+   "input": [
+    {
+     "type": "text",
+     "text": "{\"left_arm\": {\"x\": 25.3, \"y\": 30.0, \"z\": 15.7, \"roll\": -1.57, \"pitch\": 0.0, \"yaw\": 1.57}, \"right_arm\": {\"x\": 23.2, \"y\": -10.6, \"z\": 7.3, \"roll\": -0.18, \"pitch\": -0.51, \"yaw\": 1.5}, \"left_gripper\": {\"width\": 8.8}, \"right_gripper\": {\"width\": 1.1}}\n\nThe current camera frames follow. End your response with one json block containing the next action."
+    },
+    {
+     "type": "text",
+     "text": "[head]"
+    },
+    {
+     "type": "image",
+     "camera": "head"
+    },
+    {
+     "type": "text",
+     "text": "[left_wrist]"
+    },
+    {
+     "type": "image",
+     "camera": "left_wrist"
+    },
+    {
+     "type": "text",
+     "text": "[right_wrist]"
+    },
+    {
+     "type": "image",
+     "camera": "right_wrist"
+    }
+   ],
+   "output": "```json\n{\"left_arm\": {\"x\": 0, \"y\": 0, \"z\": 0, \"roll\": 0, \"pitch\": 0, \"yaw\": 0}, \"right_arm\": {\"x\": 0.1, \"y\": -1.8, \"z\": 4.5, \"roll\": -0.22, \"pitch\": 0.01, \"yaw\": 0.13}, \"left_gripper\": {\"width\": 0}, \"right_gripper\": {\"width\": 7.7}}\n```",
+   "calls": [
+    {
+     "name": "action",
+     "args": {
+      "left_arm": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0,
+       "roll": 0.0,
+       "pitch": 0.0,
+       "yaw": 0.0
+      },
+      "right_arm": {
+       "x": 0.1,
+       "y": -1.8,
+       "z": 4.5,
+       "roll": -0.22,
+       "pitch": 0.01,
+       "yaw": 0.13
+      },
+      "left_gripper": {
+       "width": 0.0
+      },
+      "right_gripper": {
+       "width": 7.7
+      }
+     },
+     "result": "reached",
+     "steps": [
+      51,
+      56
+     ]
+    }
+   ]
+  },
+  {
+   "input": [
+    {
+     "type": "text",
+     "text": "{\"left_arm\": {\"x\": 25.3, \"y\": 30.0, \"z\": 15.7, \"roll\": -1.57, \"pitch\": 0.0, \"yaw\": 1.57}, \"right_arm\": {\"x\": 23.3, \"y\": -12.4, \"z\": 11.8, \"roll\": -0.4, \"pitch\": -0.5, \"yaw\": 1.63}, \"left_gripper\": {\"width\": 8.8}, \"right_gripper\": {\"width\": 8.3}}\n\nThe current camera frames follow. End your response with one json block containing the next action."
+    },
+    {
+     "type": "text",
+     "text": "[head]"
+    },
+    {
+     "type": "image",
+     "camera": "head"
+    },
+    {
+     "type": "text",
+     "text": "[left_wrist]"
+    },
+    {
+     "type": "image",
+     "camera": "left_wrist"
+    },
+    {
+     "type": "text",
+     "text": "[right_wrist]"
+    },
+    {
+     "type": "image",
+     "camera": "right_wrist"
+    }
+   ],
+   "output": "```json\n{\"left_arm\": {\"x\": -1.4, \"y\": -3.4, \"z\": -1.3, \"roll\": 0.33, \"pitch\": 0.17, \"yaw\": -0.11}, \"right_arm\": {\"x\": 1.2, \"y\": -6.7, \"z\": 2.8, \"roll\": -0.47, \"pitch\": 0.19, \"yaw\": 0.11}, \"left_gripper\": {\"width\": 0}, \"right_gripper\": {\"width\": 0}}\n```",
+   "calls": [
+    {
+     "name": "action",
+     "args": {
+      "left_arm": {
+       "x": -1.4,
+       "y": -3.4,
+       "z": -1.3,
+       "roll": 0.33,
+       "pitch": 0.17,
+       "yaw": -0.11
+      },
+      "right_arm": {
+       "x": 1.2,
+       "y": -6.7,
+       "z": 2.8,
+       "roll": -0.47,
+       "pitch": 0.19,
+       "yaw": 0.11
+      },
+      "left_gripper": {
+       "width": 0.0
+      },
+      "right_gripper": {
+       "width": 0.0
+      }
+     },
+     "result": "reached",
+     "steps": [
+      56,
+      60
+     ]
+    }
+   ]
+  },
+  {
+   "input": [
+    {
+     "type": "text",
+     "text": "{\"left_arm\": {\"x\": 23.9, \"y\": 26.7, \"z\": 14.4, \"roll\": -1.25, \"pitch\": 0.16, \"yaw\": 1.46}, \"right_arm\": {\"x\": 24.4, \"y\": -18.9, \"z\": 14.5, \"roll\": -0.86, \"pitch\": -0.32, \"yaw\": 1.74}, \"left_gripper\": {\"width\": 8.8}, \"right_gripper\": {\"width\": 8.8}}\n\nThe current camera frames follow. End your response with one json block containing the next action."
+    },
+    {
+     "type": "text",
+     "text": "[head]"
+    },
+    {
+     "type": "image",
+     "camera": "head"
+    },
+    {
+     "type": "text",
+     "text": "[left_wrist]"
+    },
+    {
+     "type": "image",
+     "camera": "left_wrist"
+    },
+    {
+     "type": "text",
+     "text": "[right_wrist]"
+    },
+    {
+     "type": "image",
+     "camera": "right_wrist"
+    }
+   ],
+   "output": "```json\n{\"left_arm\": {\"x\": -2.4, \"y\": -2.2, \"z\": -2.1, \"roll\": 0.36, \"pitch\": 0.18, \"yaw\": -0.01}, \"right_arm\": {\"x\": 0.8, \"y\": -7.6, \"z\": 1.1, \"roll\": -0.47, \"pitch\": 0.23, \"yaw\": -0.07}, \"left_gripper\": {\"width\": 0}, \"right_gripper\": {\"width\": 0}}\n```",
+   "calls": [
+    {
+     "name": "action",
+     "args": {
+      "left_arm": {
+       "x": -2.4,
+       "y": -2.2,
+       "z": -2.1,
+       "roll": 0.36,
+       "pitch": 0.18,
+       "yaw": -0.01
+      },
+      "right_arm": {
+       "x": 0.8,
+       "y": -7.6,
+       "z": 1.1,
+       "roll": -0.47,
+       "pitch": 0.23,
+       "yaw": -0.07
+      },
+      "left_gripper": {
+       "width": 0.0
+      },
+      "right_gripper": {
+       "width": 0.0
+      }
+     },
+     "result": "reached",
+     "steps": [
+      60,
+      64
+     ]
+    }
+   ]
+  },
+  {
+   "input": [
+    {
+     "type": "text",
+     "text": "{\"left_arm\": {\"x\": 21.6, \"y\": 24.6, \"z\": 12.4, \"roll\": -0.91, \"pitch\": 0.34, \"yaw\": 1.45}, \"right_arm\": {\"x\": 25.2, \"y\": -26.2, \"z\": 15.6, \"roll\": -1.31, \"pitch\": -0.1, \"yaw\": 1.68}, \"left_gripper\": {\"width\": 8.8}, \"right_gripper\": {\"width\": 8.8}}\n\nThe current camera frames follow. End your response with one json block containing the next action."
+    },
+    {
+     "type": "text",
+     "text": "[head]"
+    },
+    {
+     "type": "image",
+     "camera": "head"
+    },
+    {
+     "type": "text",
+     "text": "[left_wrist]"
+    },
+    {
+     "type": "image",
+     "camera": "left_wrist"
+    },
+    {
+     "type": "text",
+     "text": "[right_wrist]"
+    },
+    {
+     "type": "image",
+     "camera": "right_wrist"
+    }
+   ],
+   "output": "```json\n{\"left_arm\": {\"x\": -0.4, \"y\": -0.8, \"z\": -4.7, \"roll\": 0.39, \"pitch\": 0.07, \"yaw\": 0.09}, \"right_arm\": {\"x\": 0.1, \"y\": -3.8, \"z\": 0, \"roll\": -0.26, \"pitch\": 0.1, \"yaw\": -0.11}, \"left_gripper\": {\"width\": 0}, \"right_gripper\": {\"width\": 0}}\n```",
+   "calls": [
+    {
+     "name": "action",
+     "args": {
+      "left_arm": {
+       "x": -0.4,
+       "y": -0.8,
+       "z": -4.7,
+       "roll": 0.39,
+       "pitch": 0.07,
+       "yaw": 0.09
+      },
+      "right_arm": {
+       "x": 0.1,
+       "y": -3.8,
+       "z": 0.0,
+       "roll": -0.26,
+       "pitch": 0.1,
+       "yaw": -0.11
+      },
+      "left_gripper": {
+       "width": 0.0
+      },
+      "right_gripper": {
+       "width": 0.0
+      }
+     },
+     "result": "reached",
+     "steps": [
+      64,
+      67
+     ]
+    }
+   ]
+  },
+  {
+   "input": [
+    {
+     "type": "text",
+     "text": "{\"left_arm\": {\"x\": 21.3, \"y\": 23.8, \"z\": 7.9, \"roll\": -0.53, \"pitch\": 0.4, \"yaw\": 1.54}, \"right_arm\": {\"x\": 25.3, \"y\": -29.8, \"z\": 15.5, \"roll\": -1.56, \"pitch\": 0.0, \"yaw\": 1.57}, \"left_gripper\": {\"width\": 8.8}, \"right_gripper\": {\"width\": 8.8}}\n\nThe current camera frames follow. End your response with one json block containing the next action."
+    },
+    {
+     "type": "text",
+     "text": "[head]"
+    },
+    {
+     "type": "image",
+     "camera": "head"
+    },
+    {
+     "type": "text",
+     "text": "[left_wrist]"
+    },
+    {
+     "type": "image",
+     "camera": "left_wrist"
+    },
+    {
+     "type": "text",
+     "text": "[right_wrist]"
+    },
+    {
+     "type": "image",
+     "camera": "right_wrist"
+    }
+   ],
+   "output": "```json\n{\"left_arm\": {\"x\": 0.9, \"y\": 0.4, \"z\": -4.1, \"roll\": 0.12, \"pitch\": -0.06, \"yaw\": 0.05}, \"right_arm\": {\"x\": 0, \"y\": 0, \"z\": 0, \"roll\": 0, \"pitch\": 0, \"yaw\": 0}, \"left_gripper\": {\"width\": 0}, \"right_gripper\": {\"width\": 0}}\n```",
+   "calls": [
+    {
+     "name": "action",
+     "args": {
+      "left_arm": {
+       "x": 0.9,
+       "y": 0.4,
+       "z": -4.1,
+       "roll": 0.12,
+       "pitch": -0.06,
+       "yaw": 0.05
+      },
+      "right_arm": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0,
+       "roll": 0.0,
+       "pitch": 0.0,
+       "yaw": 0.0
+      },
+      "left_gripper": {
+       "width": 0.0
+      },
+      "right_gripper": {
+       "width": 0.0
+      }
+     },
+     "result": "reached",
+     "steps": [
+      67,
+      70
+     ]
+    }
+   ]
+  },
+  {
+   "input": [
+    {
+     "type": "text",
+     "text": "{\"left_arm\": {\"x\": 22.1, \"y\": 24.2, \"z\": 4.0, \"roll\": -0.42, \"pitch\": 0.35, \"yaw\": 1.59}, \"right_arm\": {\"x\": 25.3, \"y\": -30.0, \"z\": 15.6, \"roll\": -1.57, \"pitch\": 0.0, \"yaw\": 1.57}, \"left_gripper\": {\"width\": 8.8}, \"right_gripper\": {\"width\": 8.8}}\n\nThe current camera frames follow. End your response with one json block containing the next action."
+    },
+    {
+     "type": "text",
+     "text": "[head]"
+    },
+    {
+     "type": "image",
+     "camera": "head"
+    },
+    {
+     "type": "text",
+     "text": "[left_wrist]"
+    },
+    {
+     "type": "image",
+     "camera": "left_wrist"
+    },
+    {
+     "type": "text",
+     "text": "[right_wrist]"
+    },
+    {
+     "type": "image",
+     "camera": "right_wrist"
+    }
+   ],
+   "output": "```json\n{\"left_arm\": {\"x\": -0.3, \"y\": -1.3, \"z\": 0.3, \"roll\": 0.01, \"pitch\": 0.06, \"yaw\": -0.05}, \"right_arm\": {\"x\": 0, \"y\": 0, \"z\": 0, \"roll\": 0, \"pitch\": 0, \"yaw\": 0}, \"left_gripper\": {\"width\": -8.8}, \"right_gripper\": {\"width\": 0}}\n```",
+   "calls": [
+    {
+     "name": "action",
+     "args": {
+      "left_arm": {
+       "x": -0.3,
+       "y": -1.3,
+       "z": 0.3,
+       "roll": 0.01,
+       "pitch": 0.06,
+       "yaw": -0.05
+      },
+      "right_arm": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0,
+       "roll": 0.0,
+       "pitch": 0.0,
+       "yaw": 0.0
+      },
+      "left_gripper": {
+       "width": -8.8
+      },
+      "right_gripper": {
+       "width": 0.0
+      }
+     },
+     "result": "reached",
+     "steps": [
+      70,
+      78
+     ]
+    }
+   ]
+  },
+  {
+   "input": [
+    {
+     "type": "text",
+     "text": "{\"left_arm\": {\"x\": 21.8, \"y\": 22.9, \"z\": 4.3, \"roll\": -0.41, \"pitch\": 0.41, \"yaw\": 1.54}, \"right_arm\": {\"x\": 25.3, \"y\": -30.0, \"z\": 15.6, \"roll\": -1.57, \"pitch\": 0.0, \"yaw\": 1.57}, \"left_gripper\": {\"width\": 1.2}, \"right_gripper\": {\"width\": 8.8}}\n\nThe current camera frames follow. End your response with one json block containing the next action."
+    },
+    {
+     "type": "text",
+     "text": "[head]"
+    },
+    {
+     "type": "image",
+     "camera": "head"
+    },
+    {
+     "type": "text",
+     "text": "[left_wrist]"
+    },
+    {
+     "type": "image",
+     "camera": "left_wrist"
+    },
+    {
+     "type": "text",
+     "text": "[right_wrist]"
+    },
+    {
+     "type": "image",
+     "camera": "right_wrist"
+    }
+   ],
+   "output": "```json\n{\"left_arm\": {\"x\": -0.7, \"y\": -3.5, \"z\": 5.7, \"roll\": -0.04, \"pitch\": 0.13, \"yaw\": -0.07}, \"right_arm\": {\"x\": 0, \"y\": 0, \"z\": 0, \"roll\": 0, \"pitch\": 0, \"yaw\": 0}, \"left_gripper\": {\"width\": 0}, \"right_gripper\": {\"width\": 0}}\n```",
+   "calls": [
+    {
+     "name": "action",
+     "args": {
+      "left_arm": {
+       "x": -0.7,
+       "y": -3.5,
+       "z": 5.7,
+       "roll": -0.04,
+       "pitch": 0.13,
+       "yaw": -0.07
+      },
+      "right_arm": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0,
+       "roll": 0.0,
+       "pitch": 0.0,
+       "yaw": 0.0
+      },
+      "left_gripper": {
+       "width": 0.0
+      },
+      "right_gripper": {
+       "width": 0.0
+      }
+     },
+     "result": "reached",
+     "steps": [
+      78,
+      82
+     ]
+    }
+   ]
+  },
+  {
+   "input": [
+    {
+     "type": "text",
+     "text": "{\"left_arm\": {\"x\": 21.2, \"y\": 19.5, \"z\": 9.8, \"roll\": -0.45, \"pitch\": 0.53, \"yaw\": 1.47}, \"right_arm\": {\"x\": 25.3, \"y\": -30.0, \"z\": 15.6, \"roll\": -1.57, \"pitch\": 0.0, \"yaw\": 1.57}, \"left_gripper\": {\"width\": 1.1}, \"right_gripper\": {\"width\": 8.8}}\n\nThe current camera frames follow. End your response with one json block containing the next action."
+    },
+    {
+     "type": "text",
+     "text": "[head]"
+    },
+    {
+     "type": "image",
+     "camera": "head"
+    },
+    {
+     "type": "text",
+     "text": "[left_wrist]"
+    },
+    {
+     "type": "image",
+     "camera": "left_wrist"
+    },
+    {
+     "type": "text",
+     "text": "[right_wrist]"
+    },
+    {
+     "type": "image",
+     "camera": "right_wrist"
+    }
+   ],
+   "output": "```json\n{\"left_arm\": {\"x\": -0.1, \"y\": -4.3, \"z\": 4.2, \"roll\": -0.01, \"pitch\": 0.06, \"yaw\": -0.04}, \"right_arm\": {\"x\": 0, \"y\": 0, \"z\": 0, \"roll\": 0, \"pitch\": 0, \"yaw\": 0}, \"left_gripper\": {\"width\": 0}, \"right_gripper\": {\"width\": 0}}\n```",
+   "calls": [
+    {
+     "name": "action",
+     "args": {
+      "left_arm": {
+       "x": -0.1,
+       "y": -4.3,
+       "z": 4.2,
+       "roll": -0.01,
+       "pitch": 0.06,
+       "yaw": -0.04
+      },
+      "right_arm": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0,
+       "roll": 0.0,
+       "pitch": 0.0,
+       "yaw": 0.0
+      },
+      "left_gripper": {
+       "width": 0.0
+      },
+      "right_gripper": {
+       "width": 0.0
+      }
+     },
+     "result": "reached",
+     "steps": [
+      82,
+      86
+     ]
+    }
+   ]
+  },
+  {
+   "input": [
+    {
+     "type": "text",
+     "text": "{\"left_arm\": {\"x\": 21.1, \"y\": 15.4, \"z\": 13.8, \"roll\": -0.46, \"pitch\": 0.59, \"yaw\": 1.43}, \"right_arm\": {\"x\": 25.3, \"y\": -30.0, \"z\": 15.6, \"roll\": -1.57, \"pitch\": 0.0, \"yaw\": 1.57}, \"left_gripper\": {\"width\": 1.2}, \"right_gripper\": {\"width\": 8.8}}\n\nThe current camera frames follow. End your response with one json block containing the next action."
+    },
+    {
+     "type": "text",
+     "text": "[head]"
+    },
+    {
+     "type": "image",
+     "camera": "head"
+    },
+    {
+     "type": "text",
+     "text": "[left_wrist]"
+    },
+    {
+     "type": "image",
+     "camera": "left_wrist"
+    },
+    {
+     "type": "text",
+     "text": "[right_wrist]"
+    },
+    {
+     "type": "image",
+     "camera": "right_wrist"
+    }
+   ],
+   "output": "```json\n{\"left_arm\": {\"x\": 0.8, \"y\": -5.9, \"z\": 2.1, \"roll\": 0.03, \"pitch\": 0.02, \"yaw\": -0.01}, \"right_arm\": {\"x\": 0, \"y\": 0, \"z\": 0, \"roll\": 0, \"pitch\": 0, \"yaw\": 0}, \"left_gripper\": {\"width\": 0}, \"right_gripper\": {\"width\": 0}}\n```",
+   "calls": [
+    {
+     "name": "action",
+     "args": {
+      "left_arm": {
+       "x": 0.8,
+       "y": -5.9,
+       "z": 2.1,
+       "roll": 0.03,
+       "pitch": 0.02,
+       "yaw": -0.01
+      },
+      "right_arm": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0,
+       "roll": 0.0,
+       "pitch": 0.0,
+       "yaw": 0.0
+      },
+      "left_gripper": {
+       "width": 0.0
+      },
+      "right_gripper": {
+       "width": 0.0
+      }
+     },
+     "result": "reached",
+     "steps": [
+      86,
+      90
+     ]
+    }
+   ]
+  },
+  {
+   "input": [
+    {
+     "type": "text",
+     "text": "{\"left_arm\": {\"x\": 21.9, \"y\": 9.7, \"z\": 15.8, \"roll\": -0.43, \"pitch\": 0.61, \"yaw\": 1.42}, \"right_arm\": {\"x\": 25.3, \"y\": -30.0, \"z\": 15.6, \"roll\": -1.57, \"pitch\": 0.0, \"yaw\": 1.57}, \"left_gripper\": {\"width\": 1.2}, \"right_gripper\": {\"width\": 8.8}}\n\nThe current camera frames follow. End your response with one json block containing the next action."
+    },
+    {
+     "type": "text",
+     "text": "[head]"
+    },
+    {
+     "type": "image",
+     "camera": "head"
+    },
+    {
+     "type": "text",
+     "text": "[left_wrist]"
+    },
+    {
+     "type": "image",
+     "camera": "left_wrist"
+    },
+    {
+     "type": "text",
+     "text": "[right_wrist]"
+    },
+    {
+     "type": "image",
+     "camera": "right_wrist"
+    }
+   ],
+   "output": "```json\n{\"left_arm\": {\"x\": 0.8, \"y\": -6.6, \"z\": -1.1, \"roll\": 0.07, \"pitch\": 0, \"yaw\": 0.03}, \"right_arm\": {\"x\": 0, \"y\": 0, \"z\": 0, \"roll\": 0, \"pitch\": 0, \"yaw\": 0}, \"left_gripper\": {\"width\": 0}, \"right_gripper\": {\"width\": 0}}\n```",
+   "calls": [
+    {
+     "name": "action",
+     "args": {
+      "left_arm": {
+       "x": 0.8,
+       "y": -6.6,
+       "z": -1.1,
+       "roll": 0.07,
+       "pitch": 0.0,
+       "yaw": 0.03
+      },
+      "right_arm": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0,
+       "roll": 0.0,
+       "pitch": 0.0,
+       "yaw": 0.0
+      },
+      "left_gripper": {
+       "width": 0.0
+      },
+      "right_gripper": {
+       "width": 0.0
+      }
+     },
+     "result": "reached",
+     "steps": [
+      90,
+      94
+     ]
+    }
+   ]
+  },
+  {
+   "input": [
+    {
+     "type": "text",
+     "text": "{\"left_arm\": {\"x\": 22.7, \"y\": 3.3, \"z\": 14.7, \"roll\": -0.36, \"pitch\": 0.61, \"yaw\": 1.45}, \"right_arm\": {\"x\": 25.3, \"y\": -30.0, \"z\": 15.6, \"roll\": -1.57, \"pitch\": 0.0, \"yaw\": 1.57}, \"left_gripper\": {\"width\": 1.2}, \"right_gripper\": {\"width\": 8.8}}\n\nThe current camera frames follow. End your response with one json block containing the next action."
+    },
+    {
+     "type": "text",
+     "text": "[head]"
+    },
+    {
+     "type": "image",
+     "camera": "head"
+    },
+    {
+     "type": "text",
+     "text": "[left_wrist]"
+    },
+    {
+     "type": "image",
+     "camera": "left_wrist"
+    },
+    {
+     "type": "text",
+     "text": "[right_wrist]"
+    },
+    {
+     "type": "image",
+     "camera": "right_wrist"
+    }
+   ],
+   "output": "```json\n{\"left_arm\": {\"x\": 0.1, \"y\": -2.1, \"z\": -2.8, \"roll\": 0.06, \"pitch\": -0.02, \"yaw\": 0.04}, \"right_arm\": {\"x\": 0, \"y\": 0, \"z\": 0, \"roll\": 0, \"pitch\": 0, \"yaw\": 0}, \"left_gripper\": {\"width\": 0}, \"right_gripper\": {\"width\": 0}}\n```",
+   "calls": [
+    {
+     "name": "action",
+     "args": {
+      "left_arm": {
+       "x": 0.1,
+       "y": -2.1,
+       "z": -2.8,
+       "roll": 0.06,
+       "pitch": -0.02,
+       "yaw": 0.04
+      },
+      "right_arm": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0,
+       "roll": 0.0,
+       "pitch": 0.0,
+       "yaw": 0.0
+      },
+      "left_gripper": {
+       "width": 0.0
+      },
+      "right_gripper": {
+       "width": 0.0
+      }
+     },
+     "result": "reached",
+     "steps": [
+      94,
+      96
+     ]
+    }
+   ]
+  },
+  {
+   "input": [
+    {
+     "type": "text",
+     "text": "{\"left_arm\": {\"x\": 22.8, \"y\": 1.4, \"z\": 12.1, \"roll\": -0.3, \"pitch\": 0.59, \"yaw\": 1.49}, \"right_arm\": {\"x\": 25.3, \"y\": -30.0, \"z\": 15.6, \"roll\": -1.57, \"pitch\": 0.0, \"yaw\": 1.57}, \"left_gripper\": {\"width\": 1.1}, \"right_gripper\": {\"width\": 8.8}}\n\nThe current camera frames follow. End your response with one json block containing the next action."
+    },
+    {
+     "type": "text",
+     "text": "[head]"
+    },
+    {
+     "type": "image",
+     "camera": "head"
+    },
+    {
+     "type": "text",
+     "text": "[left_wrist]"
+    },
+    {
+     "type": "image",
+     "camera": "left_wrist"
+    },
+    {
+     "type": "text",
+     "text": "[right_wrist]"
+    },
+    {
+     "type": "image",
+     "camera": "right_wrist"
+    }
+   ],
+   "output": "```json\n{\"left_arm\": {\"x\": 0.1, \"y\": 0.1, \"z\": -3.6, \"roll\": 0.04, \"pitch\": -0.04, \"yaw\": 0.03}, \"right_arm\": {\"x\": 0, \"y\": 0, \"z\": 0, \"roll\": 0, \"pitch\": 0, \"yaw\": 0}, \"left_gripper\": {\"width\": 0}, \"right_gripper\": {\"width\": 0}}\n```",
+   "calls": [
+    {
+     "name": "action",
+     "args": {
+      "left_arm": {
+       "x": 0.1,
+       "y": 0.1,
+       "z": -3.6,
+       "roll": 0.04,
+       "pitch": -0.04,
+       "yaw": 0.03
+      },
+      "right_arm": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0,
+       "roll": 0.0,
+       "pitch": 0.0,
+       "yaw": 0.0
+      },
+      "left_gripper": {
+       "width": 0.0
+      },
+      "right_gripper": {
+       "width": 0.0
+      }
+     },
+     "result": "reached",
+     "steps": [
+      96,
+      98
+     ]
+    }
+   ]
+  },
+  {
+   "input": [
+    {
+     "type": "text",
+     "text": "{\"left_arm\": {\"x\": 22.9, \"y\": 1.4, \"z\": 8.8, \"roll\": -0.27, \"pitch\": 0.55, \"yaw\": 1.52}, \"right_arm\": {\"x\": 25.3, \"y\": -30.0, \"z\": 15.6, \"roll\": -1.57, \"pitch\": 0.0, \"yaw\": 1.57}, \"left_gripper\": {\"width\": 1.2}, \"right_gripper\": {\"width\": 8.8}}\n\nThe current camera frames follow. End your response with one json block containing the next action."
+    },
+    {
+     "type": "text",
+     "text": "[head]"
+    },
+    {
+     "type": "image",
+     "camera": "head"
+    },
+    {
+     "type": "text",
+     "text": "[left_wrist]"
+    },
+    {
+     "type": "image",
+     "camera": "left_wrist"
+    },
+    {
+     "type": "text",
+     "text": "[right_wrist]"
+    },
+    {
+     "type": "image",
+     "camera": "right_wrist"
+    }
+   ],
+   "output": "```json\n{\"left_arm\": {\"x\": 0.5, \"y\": 2.2, \"z\": 4.8, \"roll\": -0.21, \"pitch\": -0.05, \"yaw\": -0.11}, \"right_arm\": {\"x\": 0, \"y\": 0, \"z\": 0, \"roll\": 0, \"pitch\": 0, \"yaw\": 0}, \"left_gripper\": {\"width\": 7.6}, \"right_gripper\": {\"width\": 0}}\n```",
+   "calls": [
+    {
+     "name": "action",
+     "args": {
+      "left_arm": {
+       "x": 0.5,
+       "y": 2.2,
+       "z": 4.8,
+       "roll": -0.21,
+       "pitch": -0.05,
+       "yaw": -0.11
+      },
+      "right_arm": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0,
+       "roll": 0.0,
+       "pitch": 0.0,
+       "yaw": 0.0
+      },
+      "left_gripper": {
+       "width": 7.6
+      },
+      "right_gripper": {
+       "width": 0.0
+      }
+     },
+     "result": "reached",
+     "steps": [
+      98,
+      103
+     ]
+    }
+   ]
+  },
+  {
+   "input": [
+    {
+     "type": "text",
+     "text": "{\"left_arm\": {\"x\": 23.4, \"y\": 3.6, \"z\": 13.6, \"roll\": -0.47, \"pitch\": 0.5, \"yaw\": 1.41}, \"right_arm\": {\"x\": 25.3, \"y\": -30.0, \"z\": 15.6, \"roll\": -1.57, \"pitch\": 0.0, \"yaw\": 1.57}, \"left_gripper\": {\"width\": 8.4}, \"right_gripper\": {\"width\": 8.8}}\n\nThe current camera frames follow. End your response with one json block containing the next action."
+    },
+    {
+     "type": "text",
+     "text": "[head]"
+    },
+    {
+     "type": "image",
+     "camera": "head"
+    },
+    {
+     "type": "text",
+     "text": "[left_wrist]"
+    },
+    {
+     "type": "image",
+     "camera": "left_wrist"
+    },
+    {
+     "type": "text",
+     "text": "[right_wrist]"
+    },
+    {
+     "type": "image",
+     "camera": "right_wrist"
+    }
+   ],
+   "output": "```json\n{\"left_arm\": {\"x\": 1.8, \"y\": 6.8, \"z\": 3.2, \"roll\": -0.32, \"pitch\": -0.13, \"yaw\": -0.06}, \"right_arm\": {\"x\": 0, \"y\": 0, \"z\": 0, \"roll\": 0, \"pitch\": 0, \"yaw\": 0}, \"left_gripper\": {\"width\": 0}, \"right_gripper\": {\"width\": 0}}\n```",
+   "calls": [
+    {
+     "name": "action",
+     "args": {
+      "left_arm": {
+       "x": 1.8,
+       "y": 6.8,
+       "z": 3.2,
+       "roll": -0.32,
+       "pitch": -0.13,
+       "yaw": -0.06
+      },
+      "right_arm": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0,
+       "roll": 0.0,
+       "pitch": 0.0,
+       "yaw": 0.0
+      },
+      "left_gripper": {
+       "width": 0.0
+      },
+      "right_gripper": {
+       "width": 0.0
+      }
+     },
+     "result": "reached",
+     "steps": [
+      103,
+      107
+     ]
+    }
+   ]
+  },
+  {
+   "input": [
+    {
+     "type": "text",
+     "text": "{\"left_arm\": {\"x\": 25.1, \"y\": 10.2, \"z\": 16.7, \"roll\": -0.78, \"pitch\": 0.38, \"yaw\": 1.35}, \"right_arm\": {\"x\": 25.3, \"y\": -30.0, \"z\": 15.6, \"roll\": -1.57, \"pitch\": 0.0, \"yaw\": 1.57}, \"left_gripper\": {\"width\": 8.8}, \"right_gripper\": {\"width\": 8.8}}\n\nThe current camera frames follow. End your response with one json block containing the next action."
+    },
+    {
+     "type": "text",
+     "text": "[head]"
+    },
+    {
+     "type": "image",
+     "camera": "head"
+    },
+    {
+     "type": "text",
+     "text": "[left_wrist]"
+    },
+    {
+     "type": "image",
+     "camera": "left_wrist"
+    },
+    {
+     "type": "text",
+     "text": "[right_wrist]"
+    },
+    {
+     "type": "image",
+     "camera": "right_wrist"
+    }
+   ],
+   "output": "```json\n{\"left_arm\": {\"x\": 0.5, \"y\": 6.9, \"z\": 1.3, \"roll\": -0.27, \"pitch\": -0.15, \"yaw\": 0.02}, \"right_arm\": {\"x\": 0, \"y\": 0, \"z\": 0, \"roll\": 0, \"pitch\": 0, \"yaw\": 0}, \"left_gripper\": {\"width\": 0}, \"right_gripper\": {\"width\": 0}}\n```",
+   "calls": [
+    {
+     "name": "action",
+     "args": {
+      "left_arm": {
+       "x": 0.5,
+       "y": 6.9,
+       "z": 1.3,
+       "roll": -0.27,
+       "pitch": -0.15,
+       "yaw": 0.02
+      },
+      "right_arm": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0,
+       "roll": 0.0,
+       "pitch": 0.0,
+       "yaw": 0.0
+      },
+      "left_gripper": {
+       "width": 0.0
+      },
+      "right_gripper": {
+       "width": 0.0
+      }
+     },
+     "result": "reached",
+     "steps": [
+      107,
+      111
+     ]
+    }
+   ]
+  },
+  {
+   "input": [
+    {
+     "type": "text",
+     "text": "{\"left_arm\": {\"x\": 25.6, \"y\": 16.9, \"z\": 17.9, \"roll\": -1.05, \"pitch\": 0.23, \"yaw\": 1.37}, \"right_arm\": {\"x\": 25.3, \"y\": -30.0, \"z\": 15.6, \"roll\": -1.57, \"pitch\": 0.0, \"yaw\": 1.57}, \"left_gripper\": {\"width\": 8.8}, \"right_gripper\": {\"width\": 8.8}}\n\nThe current camera frames follow. End your response with one json block containing the next action."
+    },
+    {
+     "type": "text",
+     "text": "[head]"
+    },
+    {
+     "type": "image",
+     "camera": "head"
+    },
+    {
+     "type": "text",
+     "text": "[left_wrist]"
+    },
+    {
+     "type": "image",
+     "camera": "left_wrist"
+    },
+    {
+     "type": "text",
+     "text": "[right_wrist]"
+    },
+    {
+     "type": "image",
+     "camera": "right_wrist"
+    }
+   ],
+   "output": "```json\n{\"left_arm\": {\"x\": -0.2, \"y\": 7.8, \"z\": -0.8, \"roll\": -0.3, \"pitch\": -0.15, \"yaw\": 0.11}, \"right_arm\": {\"x\": 0, \"y\": 0, \"z\": 0, \"roll\": 0, \"pitch\": 0, \"yaw\": 0}, \"left_gripper\": {\"width\": 0}, \"right_gripper\": {\"width\": 0}}\n```",
+   "calls": [
+    {
+     "name": "action",
+     "args": {
+      "left_arm": {
+       "x": -0.2,
+       "y": 7.8,
+       "z": -0.8,
+       "roll": -0.3,
+       "pitch": -0.15,
+       "yaw": 0.11
+      },
+      "right_arm": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0,
+       "roll": 0.0,
+       "pitch": 0.0,
+       "yaw": 0.0
+      },
+      "left_gripper": {
+       "width": 0.0
+      },
+      "right_gripper": {
+       "width": 0.0
+      }
+     },
+     "result": "done",
+     "steps": [
+      111,
+      115
+     ]
+    }
+   ]
+  }
+ ]
+}

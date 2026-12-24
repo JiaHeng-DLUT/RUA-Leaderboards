@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check a RUA Leaderboard submission folder and print its scores. Needs Python 3.9+ and numpy.
 
-usage: python check.py FOLDER [CSV]      (the folder described in SUBMIT.md)
+usage: python check.py FOLDER [CSV]      (the folder described in SUBMIT.md and in the benchmark's own guide)
 Exit code 0 when the folder is ready to upload. It then also writes CSV, the file your pull request adds.
 """
 import collections
@@ -16,13 +16,39 @@ import numpy as np
 SUITES = {"spatial": "LIBERO-Spatial", "object": "LIBERO-Object", "goal": "LIBERO-Goal", "long": "LIBERO-Long"}
 TASKS, INITS = 10, 50
 SAMPLES = [f"{s}-{t:02d}-{i:02d}" for s in SUITES for t in range(TASKS) for i in range(INITS)]
+# RoboDojo's dimensions and tasks. A Generalization task has 25 standard and 25 "_random" samples, any other task 50.
+DIMENSIONS = {
+    "Generalization": "stack_bowls push_T pack_objects_into_box fold_clothes hang_mugs sweep_blocks pour_liquid_into_cup make_toast "
+                      "arrange_largest_number sort_nesting_dolls_by_size store_laptop_and_headphones stack_blocks",
+    "Memory": "cover_blocks match_and_pick_from_conveyor swap_blocks swap_T press_by_number imitate_sorting_sequence",
+    "Precision": "fasten_screws plug_in_charger insert_tubes pour_balls_into_vase play_Xylophone deposit_coin insert_key build_tower",
+    "Long-horizon": "fill_pen_holder classify_objects put_bottles_into_dustbin play_tic_tac_toe fill_egg_holder organize_table make_kong "
+                    "play_stacking_toy",
+    "Open": "align_blocks general_pickup solve_equation stack_blocks_by_language classify_objects_by_language pick_from_conveyor_by_image "
+            "store_tools_in_toolbox pour_by_language",
+}
+# How many layouts RoboDojo ships for a config (layout set 0, arx_x5), spares included: 30 for "_random" ones, else 55, but for these
+LAYOUTS = {"arrange_largest_number": 30, "hang_mugs": 30, "sort_nesting_dolls_by_size": 30, "make_toast_random": 45, "deposit_coin": 60,
+           "fill_egg_holder": 65, "imitate_sorting_sequence": 65, "make_kong": 65, "press_by_number": 65, "make_toast": 70, "play_tic_tac_toe": 75}
+CONFIGS = {  # config: (dimension, samples, layouts)
+    c: (d, 25 if d == "Generalization" else 50, LAYOUTS.get(c, 30 if c.endswith("_random") else 55))
+    for d, tasks in DIMENSIONS.items() for t in tasks.split() for c in ([t, f"{t}_random"] if d == "Generalization" else [t])
+}
+ATTEMPTS = 3  # of a RoboDojo sample whose simulator crashed
 REQUIRED = {
-    "agent": ("name", "params", "interface"),
-    "protocol": ("max_steps", "sampling", "trained_on_eval_init_states"),
-    "software": ("libero", "robosuite", "mujoco"),
+    "libero": {
+        "agent": ("name", "params", "interface"),
+        "protocol": ("max_steps", "sampling", "trained_on_eval_init_states"),
+        "software": ("libero", "robosuite", "mujoco"),
+    },
+    "robodojo": {
+        "agent": ("name", "params", "interface"),
+        "protocol": ("sampling", "trained_on_eval_init_states", "replaced_layouts"),
+        "software": ("robodojo", "robodojo_assets", "isaac_sim"),
+    },
 }
 INTERFACES = ("json", "code", "mcp")
-EVALUATION = ("gpus", "hours", "code", "notes")  # all optional
+EVALUATION = ("gpus", "hours", "latency", "code", "notes")  # all optional
 SHOW = 5  # examples printed per kind of problem
 
 errors, warnings = collections.defaultdict(list), collections.defaultdict(list)
@@ -40,6 +66,10 @@ def is_step(x):
 
 def is_text(x):
     return isinstance(x, str) and bool(x.strip())
+
+
+def is_positive(x):
+    return type(x) in (int, float) and math.isfinite(x) and x > 0
 
 
 def check_evaluation(run):
@@ -60,8 +90,11 @@ def check_evaluation(run):
     if gpus is not None and not (objects(gpus) and gpus and all(is_text(g.get("model")) and is_step(g.get("count")) and g["count"] for g in gpus)):
         errors['submission.json: evaluation.gpus must be a list like [{"model": "NVIDIA A100 80GB", "count": 8}]'].append(repr(gpus))
     hours = e.get("hours")
-    if hours is not None and not (type(hours) in (int, float) and math.isfinite(hours) and hours > 0):
+    if hours is not None and not is_positive(hours):
         errors["submission.json: evaluation.hours must be a number above 0"].append(repr(hours))
+    latency = e.get("latency")
+    if latency is not None and not (isinstance(latency, dict) and is_positive(latency.get("seconds_per_action")) and is_text(latency.get("hardware"))):
+        errors['submission.json: evaluation.latency needs both, like {"seconds_per_action": 1.8, "hardware": "1 x NVIDIA A100 80GB, 8 rollouts at a time"}'].append(repr(latency))
     code = e.get("code")
     if code is not None:
         repo, commit = (code.get("repo"), code.get("commit")) if isinstance(code, dict) else (None, None)
@@ -74,20 +107,23 @@ def check_evaluation(run):
 
 
 def check_run(root):
-    """Check submission.json. Returns the step limit of each suite, {} if it gives none we can use."""
+    """Check submission.json. Returns the benchmark, and its protocol as far as the other checks need it: the step limit of each
+    suite for LIBERO ({} if it gives none we can use), the replaced layouts for RoboDojo."""
     try:
         run = load(f"{root}/submission.json")
     except (OSError, ValueError) as e:
         errors["submission.json cannot be read"].append(str(e))
-        return {}
+        return "libero", {}
     if not isinstance(run, dict):
         errors["submission.json: must be a JSON object"].append(type(run).__name__)
-        return {}
-    if run.get("benchmark") != "libero":
-        errors['submission.json: "benchmark" must be "libero"'].append(repr(run.get("benchmark")))
+        return "libero", {}
+    bench = run.get("benchmark")
+    if not isinstance(bench, str) or bench not in REQUIRED:
+        errors[f'submission.json: "benchmark" must be one of {", ".join(REQUIRED)}'].append(repr(bench))
+        bench = "libero"
     check_evaluation(run)
     parts = {}
-    for part, keys in REQUIRED.items():
+    for part, keys in REQUIRED[bench].items():
         parts[part] = run.get(part) or {}
         if not isinstance(parts[part], dict):
             errors["submission.json: must be an object with fields"].append(part)
@@ -102,16 +138,39 @@ def check_run(root):
     trained = parts["protocol"].get("trained_on_eval_init_states")
     if trained not in (None, "", {}) and not isinstance(trained, bool):
         errors["submission.json: protocol.trained_on_eval_init_states must be true or false"].append(repr(trained))
+    if bench == "robodojo":
+        return bench, check_replaced(parts["protocol"].get("replaced_layouts"))
     limits = parts["protocol"].get("max_steps")
     if limits in (None, "", {}):
-        return {}
+        return bench, {}
     if not isinstance(limits, dict) or not all(is_step(limits.get(s)) and limits[s] for s in SUITES):
         errors[f"submission.json: protocol.max_steps needs a step limit for each of {', '.join(SUITES)}"].append(repr(limits))
-        return {}
-    return limits
+        return bench, {}
+    return bench, limits
 
 
-def check_results(root, limits):
+def is_layout(sample):
+    """Whether RoboDojo ships this layout: <config>-<layout, two digits>."""
+    m = re.fullmatch(r"(\w+)-(\d\d)", sample) if isinstance(sample, str) else None
+    return bool(m) and m[1] in CONFIGS and int(m[2]) < CONFIGS[m[1]][2]
+
+
+def check_replaced(replaced):
+    if replaced in (None, "", {}):
+        return set()  # reported as missing already
+    if not isinstance(replaced, list) or not all(map(is_layout, replaced)):
+        errors['submission.json: protocol.replaced_layouts must be a list of samples, e.g. ["fill_egg_holder-00"], or []'].append(repr(replaced)[:200])
+        return set()
+    return set(replaced)
+
+
+def robodojo_samples(replaced):
+    """The samples of a run: each config's first layouts, where the next spare one stands in for each unstable one."""
+    return [f"{c}-{i:02d}" for c, (_, n, layouts) in CONFIGS.items()
+            for i in [i for i in range(layouts) if f"{c}-{i:02d}" not in replaced][:n]]
+
+
+def check_results(root, bench, samples, limits):
     rows = {}
     try:
         with open(f"{root}/results.jsonl", encoding="utf-8") as f:
@@ -119,7 +178,7 @@ def check_results(root, limits):
     except (OSError, ValueError) as e:
         errors["results.jsonl cannot be read"].append(str(e))
         return rows
-    known = set(SAMPLES)
+    known = set(samples)
     for n, line in enumerate(lines, 1):
         if not line.strip():
             continue
@@ -129,12 +188,18 @@ def check_results(root, limits):
         except (ValueError, KeyError, TypeError):
             errors['results.jsonl: not a JSON object with a "sample"'].append(f"line {n}")
             continue
-        if not isinstance(s, str) or s not in known:
-            errors["results.jsonl: unknown sample (expected e.g. spatial-00-07)"].append(str(s))
+        if bench == "robodojo" and is_layout(s) and s not in known:
+            errors["results.jsonl: not one of the run's layouts (a spare one only stands in for one in protocol.replaced_layouts)"].append(s)
+        elif not isinstance(s, str) or s not in known:
+            errors[f"results.jsonl: unknown sample (expected e.g. {'stack_bowls-07' if bench == 'robodojo' else 'spatial-00-07'})"].append(str(s))
         elif s in rows:
             errors["results.jsonl: sample listed twice"].append(s)
         elif not isinstance(r.get("success"), bool) or not is_step(r.get("steps")):
             errors['results.jsonl: needs "success" (true/false) and "steps" (integer)'].append(s)
+        elif bench == "robodojo" and not (type(r.get("score")) in (int, float) and (r["score"] == 1 if r["success"] else 0 <= r["score"] <= 1)):
+            errors['results.jsonl: needs RoboDojo\'s "score", from 0 to 1, and 1 for a success'].append(f"{s}: {r.get('score')!r}")
+        elif bench == "robodojo" and r.get("attempt") is not None and not (is_step(r["attempt"]) and 1 <= r["attempt"] <= ATTEMPTS):
+            errors[f'results.jsonl: "attempt" must be from 1 to {ATTEMPTS}'].append(f"{s}: {r['attempt']!r}")
         else:
             rows[s] = r
             limit = limits.get(s.split("-")[0])
@@ -235,6 +300,53 @@ def check_states(root, s, steps):
         errors["states: simulator time (column 0) must increase"].append(s)
 
 
+def check_robodojo_states(root, s, r):
+    """What recorder.py wrote: everything that moved, and the scene as the episode began."""
+    steps = r["steps"]
+    try:
+        with open(f"{root}/scenes/{s}.usdc", "rb") as f:
+            if f.read(8) != b"PXR-USDC":
+                errors["scenes: not a binary USD file"].append(s)
+    except FileNotFoundError:
+        errors["scenes/<sample>.usdc missing"].append(s)
+    except OSError as e:
+        errors["scenes: cannot be read"].append(f"{s} ({type(e).__name__})")
+    try:
+        with np.load(f"{root}/states/{s}.npz") as z:
+            missing = [k for k in ("bodies", "poses", "velocities", "frames", "frame_poses", "actions", "scores") if k not in z]
+            if missing:
+                errors["states: array missing (is it recorder.py's file?)"].append(f"{s}: {', '.join(missing)}")
+                return
+            bodies = len(z["bodies"])
+            for k in z.files:
+                x = z[k]
+                if k != "scores" and x.dtype.kind == "f" and not np.isfinite(x).all():
+                    errors["states: NaN or infinity"].append(f"{s}: {k}")
+                if k == "poses":
+                    if x.shape != (steps + 1, bodies, 7) or x.dtype != np.float32:
+                        errors["states: poses must be float32, one row per step and one for the start, of 7 numbers per body"].append(
+                            f"{s}: {x.dtype} {x.shape} for {steps} steps, {bodies} bodies")
+                    elif np.abs(np.linalg.norm(x[:, :, 3:], axis=-1) - 1).max(initial=0) > 1e-3:
+                        errors["states: orientations must be unit quaternions"].append(s)
+                    continue
+                rows = steps + 1 if k in ("velocities", "scores") or re.fullmatch(r"joints/\d+/(positions|velocities|targets)|points/\d+/(lengths|to_world)", k) else None
+                if k == "actions":
+                    rows = steps
+                elif k == "frame_poses" and len(z["frames"]):
+                    rows = steps + 1
+                elif re.fullmatch(r"points/\d+/values", k):
+                    lengths = k.replace("values", "lengths")
+                    rows = int(z[lengths].sum()) if lengths in z else steps + 1
+                if rows is not None and len(x) != rows:
+                    errors["states: wrong number of rows"].append(f"{s}: {k} has {len(x)}, not {rows}")
+                elif k == "scores" and not r["success"] and abs(x[-1] / 100 - r["score"]) > 1e-3:
+                    warnings["results.jsonl: a failure's score is not the process score recorded last"].append(f"{s}: {r['score']}, recorded {x[-1] / 100:g}")
+    except FileNotFoundError:
+        errors["states/<sample>.npz missing"].append(s)
+    except Exception as e:  # noqa: BLE001  (a damaged zip raises many kinds)
+        errors["states: cannot be read"].append(f"{s} ({type(e).__name__})")
+
+
 def report(kind, found):
     for what, where in found.items():
         more = f", … {len(where) - SHOW} more" if len(where) > SHOW else ""
@@ -246,30 +358,57 @@ def one(x):
     return f"{int(x * 10 + 0.5) / 10:5.1f}"
 
 
-def main():
-    if len(sys.argv) not in (2, 3) or not os.path.isdir(sys.argv[1]):
-        sys.exit(__doc__)
-    root = sys.argv[1].rstrip("/")
-    rows = check_results(root, check_run(root))
-    missing = [s for s in SAMPLES if s not in rows]
-    if missing:
-        errors["results.jsonl: sample missing (count a crashed rollout as a failure)"] += missing
-    for s, r in rows.items():
-        check_trace(root, s, r["steps"])
-        check_states(root, s, r["steps"])
-
-    report("WARN ", warnings)
-    report("ERROR", errors)
+def print_libero(rows):
     rates = []
     for s, name in SUITES.items():
         got = [r["success"] for k, r in rows.items() if k.startswith(f"{s}-")]
         rates.append(100 * sum(got) / len(got) if got else 0)
         print(f"{name:<16}{one(rates[-1])}   {sum(got)} / {len(got)}")
     print(f"{'Average':<16}{one(sum(rates) / len(rates))}   {sum(r['success'] for r in rows.values())} / {len(rows)}")
+
+
+def print_robodojo(rows):
+    """Success rate and score per dimension. The average leaves out Open, as RoboDojo's own does."""
+    print(f"{'':<16}success  score")
+    counted = []
+    for d in DIMENSIONS:
+        got = [r for k, r in rows.items() if CONFIGS[k.rsplit("-", 1)[0]][0] == d]
+        both = [100 * sum(r[k] for r in got) / len(got) if got else 0 for k in ("success", "score")]
+        if d != "Open":
+            counted.append(both)
+        print(f"{d:<16}{one(both[0])}    {one(both[1])}   {sum(r['success'] for r in got)} / {len(got)}")
+    average = [sum(x) / len(counted) for x in zip(*counted)]
+    print(f"{'Average':<16}{one(average[0])}    {one(average[1])}   without Open; {sum(r['success'] for r in rows.values())} / {len(rows)} in all")
+
+
+def main():
+    if len(sys.argv) not in (2, 3) or not os.path.isdir(sys.argv[1]):
+        sys.exit(__doc__)
+    root = sys.argv[1].rstrip("/")
+    bench, protocol = check_run(root)
+    robodojo = bench == "robodojo"
+    samples = robodojo_samples(protocol) if robodojo else SAMPLES
+    rows = check_results(root, bench, samples, {} if robodojo else protocol)
+    missing = [s for s in samples if s not in rows]
+    if missing:
+        errors["results.jsonl: sample missing (count a crashed rollout as a failure)"] += missing
+    for s, r in rows.items():
+        if robodojo and r.get("end_reason") == "error" and not r["steps"] and not r["success"]:
+            warnings["no recording, because the simulator failed in every attempt (this counts as a failure)"].append(s)
+            continue
+        check_trace(root, s, r["steps"])
+        if robodojo:
+            check_robodojo_states(root, s, r)
+        else:
+            check_states(root, s, r["steps"])
+
+    report("WARN ", warnings)
+    report("ERROR", errors)
+    (print_robodojo if robodojo else print_libero)(rows)
     print("NOT READY: fix the errors above" if errors else "READY to upload")
     if len(sys.argv) == 3 and not errors:
         with open(sys.argv[2], "w", newline="", encoding="utf-8") as f:
-            f.write("sample,success\n" + "".join(f"{s},{rows[s]['success']:d}\n" for s in SAMPLES))
+            f.write("sample,success\n" + "".join(f"{s},{rows[s]['success']:d}\n" for s in samples))
     sys.exit(1 if errors else 0)
 
 

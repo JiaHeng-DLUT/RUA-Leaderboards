@@ -1,7 +1,7 @@
 <!-- Submitting results? Follow SUBMIT.md first, then fill this in. For any other change, delete all of this and say what it does. -->
 
 - **Agent:** <!-- e.g. TurboRUA-SFT (4B) -->
-- **Benchmark:** <!-- e.g. LIBERO -->
+- **Benchmark:** <!-- LIBERO or RoboDojo -->
 - **Hugging Face dataset:** <!-- public, with the folder's files at its root -->
 
 ### Output of check.py
@@ -16,5 +16,5 @@
 
 ### Confirm
 
-- [ ] Each sample was run once and none was dropped or re-run for a better result.
+- [ ] The run follows the benchmark's guide. No sample was dropped, or run again for a better result.
 - [ ] The leaderboard may show these results, traces and replays publicly.

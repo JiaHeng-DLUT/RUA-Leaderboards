@@ -1,0 +1,2 @@
+{"sample": "stack_bowls-02", "success": true, "score": 1.0, "steps": 115, "turns": 29, "output_tokens": 3289, "end_reason": "success"}
+{"sample": "cover_blocks-00", "success": false, "score": 0.05, "steps": 168, "turns": 44, "output_tokens": 4718, "end_reason": "task_failure"}

@@ -1,6 +1,6 @@
 # Example: TurboRUA-SFT
 
-Two real LIBERO rollouts of [TurboRUA-SFT](https://huggingface.co/336labs/Qwen3.5-4B-TurboRUA-SFT), in the format [SUBMIT.md](../SUBMIT.md) asks for. A submission has all 2,000.
+Two real LIBERO rollouts of [TurboRUA-SFT](https://huggingface.co/336labs/Qwen3.5-4B-TurboRUA-SFT), in the format that [SUBMIT.md](../../SUBMIT.md) and the [LIBERO guide](../../submission/libero/SUBMIT.md) ask for. A submission has all 2,000.
 
 | Sample | Task | Result |
 |---|---|---|
